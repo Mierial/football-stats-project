@@ -1,6 +1,9 @@
 import pytest
+from django.conf import settings
 from rest_framework.test import APIClient
-from api.tests.conftest import create_match
+from api.tests.conftest import create_match,change_cache_path
+from api.services import standings_cache_key
+from django.core.cache import cache
 
 @pytest.fixture
 def client():
@@ -32,7 +35,18 @@ def test_request_count_in_mathces(client, home_team, away_team, tournament, djan
     create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED')
     create_match(3, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED')
 
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(2):
         response = client.get(f'/matches/')
     assert response.status_code == 200
-    
+
+@pytest.mark.django_db
+def test_standings_second_request_uses_cache(client, home_team, django_assert_num_queries, group, team_stats, tournament, settings):
+    response = client.get('/tables/?group__tournament__code=ucfl')
+
+    cache_key = standings_cache_key('ucfl')
+    cached_response = cache.get(cache_key)
+    with django_assert_num_queries(0):
+        response = client.get('/tables/?group__tournament__code=ucfl')
+    assert cached_response == response.json()
+        
+
