@@ -1,7 +1,16 @@
+from datetime import date
 import pytest
-from api.models import Team, Tournament, TeamStats, Match
+from django.core.cache import cache
+from api.models import Team, Tournament, TeamStats, Match, Group
 import pytest
 from django.utils import timezone
+
+@pytest.fixture(autouse=True)
+def change_cache_path(settings):
+    settings.CACHES = {
+        'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}
+    }
+    cache.clear()
 
 @pytest.fixture
 def home_team():
@@ -21,6 +30,8 @@ def tournament():
         season='2026/2027', 
         image='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSqT7bv126qhmsVIaT-AAz-iGgh5sQauwmxgQvsIVfiw&s',
         code='ucfl',
+        start_date=date(2026, 8, 1),
+        end_date=date(2027, 5, 31),
         )
 
 
@@ -48,3 +59,21 @@ def create_match(external_id, tournament, home_team, away_team, home_goals, away
     )
 
 
+
+@pytest.fixture
+def group(tournament):
+    return Group.objects.create(tournament=tournament)
+
+@pytest.fixture
+def team_stats(group, home_team):
+    return TeamStats.objects.create(
+        team=home_team,
+        group=group,
+        place=1,
+        games_played=1,
+        wins=1,
+        goals_for=2,
+        goals_against=0,
+        goal_difference=2,
+        points=3,
+    )
