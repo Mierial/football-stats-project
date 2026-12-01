@@ -48,5 +48,21 @@ def test_standings_second_request_uses_cache(client, home_team, django_assert_nu
     with django_assert_num_queries(0):
         response = client.get('/tables/?group__tournament__code=ucfl')
     assert cached_response == response.json()
-        
 
+
+
+
+@pytest.mark.django_db
+def test_standings_request_uses_db_while_uncached(client, home_team, django_assert_num_queries, group, team_stats, tournament, settings):
+    response = client.get('/tables/?group__tournament__code=ucfl')
+    cache_key = standings_cache_key('ucfl')
+
+    cache.delete(cache_key)
+    with django_assert_num_queries(2):
+        response = client.get('/tables/?group__tournament__code=ucfl')
+
+@pytest.mark.django_db
+def test_unexist_tournament_standings(client):
+    response = client.get('/tables/')
+
+    assert response.status_code == 400
