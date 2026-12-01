@@ -157,7 +157,7 @@ class TeamStatsViewSet(viewsets.ReadOnlyModelViewSet):
         if redis_data is None:
             standings = TeamStats.objects.filter(
                     group__tournament__code=league_code
-                ).select_related('team')
+                ).select_related('team', 'group')
             standings_data = TeamStatsSerializer(standings, many=True).data
             tournament = Tournament.objects.filter(code=league_code).first()
             tournament_data = TournamentSerializer(tournament).data

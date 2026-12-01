@@ -189,6 +189,7 @@ class Match(models.Model):
     def __str__(self):
         return f"{self.home_team} {self.home_goals}:{self.away_goals} {self.away_team}"
 
+
 class TeamStats(models.Model):
     team = models.ForeignKey(Team, 
                              on_delete=models.CASCADE, 
