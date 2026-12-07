@@ -45,14 +45,15 @@ const TournamentPage = () => {
         })
     }, [leagueCode])
     
-    const matchDay = teamStandings?.tournament?.matchday  
-
-
     if (isLoading) return <div>Завантаження таблиці...</div>;
     if (!teamStandings) return <div>Не вдалося завантажити дані.</div>;
 
 
     const tournament = teamStandings.tournament
+
+        if (!tournament.country) {
+        return <div className="">{"League is not available"}</div>
+    }
     return(
         <>
             <EntityHeader tabs={LEAGUE_TABS} 

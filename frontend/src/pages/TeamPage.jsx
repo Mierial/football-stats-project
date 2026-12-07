@@ -34,9 +34,6 @@ const TeamPage = () => {
     const [matches, setMatches] = useState(null)
     const [tabId, setTabId] = useState('overview')
 
-
-
-
     useEffect(()=>{
         let timerId = null;
         const loadTeam = () =>{
