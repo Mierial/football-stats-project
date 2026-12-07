@@ -77,3 +77,14 @@ def team_stats(group, home_team):
         goal_difference=2,
         points=3,
     )
+
+
+@pytest.fixture
+def team(tournament):
+    return Team.objects.create(
+        external_id=10,
+        name='Dynamo Kyiv',
+        stadium='Olimpiyskiy',
+        coach='Test Coach',
+        main_league=tournament,
+    )

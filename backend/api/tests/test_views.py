@@ -66,3 +66,9 @@ def test_unexist_tournament_standings(client):
     response = client.get('/tables/')
 
     assert response.status_code == 400
+
+@pytest.mark.django_db
+def test_zero_requests_team_while_cached(client, team, tournament, django_assert_num_queries):
+    response = client.get('/teams/10/')
+    with django_assert_num_queries(0):
+        response = client.get('/teams/10/')
