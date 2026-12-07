@@ -109,7 +109,8 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         obj = self.get_object()
         serializer = TeamOverviewSerializer(obj, context={'request': request})
         return Response(serializer.data)
-
+    
+    @method_decorator(cache_page(60*60*24))
     def retrieve(self, request, *args, **kwargs):
         team_id = self.kwargs.get(self.lookup_field)
         if not team_id:
@@ -117,7 +118,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 {'detail': 'team id is required'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        team = self.get_queryset().filter(external_id=team_id).prefetch_related('players').first()
+        team = self.get_queryset().filter(external_id=team_id).select_related('country', 'main_league').prefetch_related('players').first()
         if team and team.stadium:
             serializer = self.get_serializer(team)
             return Response(serializer.data)
