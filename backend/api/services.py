@@ -345,9 +345,6 @@ def sync_league_data(league):
             'current_minute',
             ]
         )
-
-
-
 def sync_live_matches() -> list | None:
     data = client.get_live_matches()
     if not data or not data.get('matches'):
@@ -382,7 +379,6 @@ def sync_team_standings(group__tournament__code: str) -> dict | None:
 
     if not data or not data.get('standings'):
         return None
-
     current_teams_standing = list(TeamStats.objects.filter(group__tournament__code=group__tournament__code).select_related('team'))
     teams_standings_dict = {standing.team.external_id: standing for standing in current_teams_standing}
     team_standings_to_update = []

@@ -181,13 +181,9 @@ CELERY_TIMEZONE = 'Europe/Kyiv'
 from celery.schedules import crontab
 
 CELERY_BEAT_SCHEDULE = {
-    'download_leagues_data-daily': {
-        'task': 'api.tasks.sync_league_matches_task',
-        'schedule': crontab(hour=4, minute=0),
-    },
     'update_league_stadnings-nightly': {
             'task': 'api.tasks.sync_all_leagues_data_task',
-            'schedule': crontab(hour=21, minute=0),
+            'schedule': crontab(hour=21, minute=4),
         },
     'update_league_standings': {
         'task': 'api.tasks.sync_all_leagues_team_standings_task',
@@ -201,6 +197,10 @@ CELERY_BEAT_SCHEDULE = {
             'task': 'api.tasks.sync_live_matches_task',
             'schedule': crontab(minute='*'),
 
+        },
+    'update_leagues_matchday': {
+    'task': 'api.tasks.sync_tournaments_info_task',
+    'schedule': crontab(hour='6,22', minute=16),
         },
 
 }
