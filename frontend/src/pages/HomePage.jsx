@@ -1,60 +1,35 @@
-import React, { useState, useEffect } from 'react';
-import { getHomePage } from '../services/footballApi';
-import './HomePage.css';
-import Matches from '../components/Matches/Matches';
+import { useState, useEffect } from "react";
+import { getHomePage } from "../services/footballApi";
+import Matches from "../components/Matches/Matches";
+import "./HomePage.css";
 
 const HomePage = () => {
-  const [matches, setMatches] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+    const [matches, setMatches] = useState({});
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [dayOfMatch] = useState("today");
 
-  const [matchesStatus, setMatchesStatus] = useState('ALL');
-  const [dayOfMatch, setDayOfMatch] = useState('today');
+    useEffect(() => {
+        let isActive = true;
 
-  const matchesStatuses = ['ALL', 'IN_PLAY', 'FINISHED', 'TIMED'];
-  const matchesStatusesDict = {
-    'ALL': 'Всі',
-    'IN_PLAY': 'Лайв',
-    'FINISHED': 'Завершені',
-    'TIMED': 'Заплановані',
-  };
+        getHomePage()
+            .then((data) => isActive && setMatches(data.matches ?? {}))
+            .catch(() => isActive && setError("Не вдалося завантажити матчі. Спробуйте оновити сторінку."))
+            .finally(() => isActive && setIsLoading(false));
 
-  useEffect(() => {
-    setIsLoading(true);
-    getHomePage()
-      .then(data => setMatches(data.matches))
-      .catch(err => console.error(err))
-      .finally(() => setIsLoading(false));
-  }, []);
+        return () => {
+            isActive = false;
+        };
+    }, []);
 
-  if (isLoading) {
-    return <div className="loading">loading...</div>;
-  }
+    if (isLoading) return <p className="fixtures__empty">Завантаження матчів…</p>;
+    if (error) return <p className="fixtures__empty fixtures__empty--error">{error}</p>;
 
-  const dayMatches = matches?.[dayOfMatch] || [];
-  const filteredMatches = dayMatches.filter((iter_match) => {
-    if (matchesStatus === 'ALL') return true;
-    if (iter_match.status === 'SCHEDULED' && matchesStatus === 'TIMED') return true;
-    return iter_match.status === matchesStatus;
-  });
-
-  return (
-    <div className="home-page__container">
-
-      <div className="matches__status">
-        {matchesStatuses.map((status) => (
-          <button
-            className={`status__btn ${matchesStatus === status ? 'active' : ''}`}
-            key={status}
-            onClick={() => setMatchesStatus(status)}
-          >
-            {matchesStatusesDict[status]}
-          </button>
-        ))}
-      </div>
-
-      <Matches matches={filteredMatches} />
-    </div>
-  );
+    return (
+        <div className="home-page__container fixtures-page">
+            <Matches matches={matches[dayOfMatch] ?? []} />
+        </div>
+    );
 };
 
 export default HomePage;
