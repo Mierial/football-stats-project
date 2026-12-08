@@ -1,0 +1,18 @@
+.tournament-matches__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tournament-matches__title {
+    min-width: 72px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-light);
+}
+
+.tournament-matches__nav .status__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
