@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getTeamMatches } from "../../services/footballApi";
-import Match from "./Match";
+import Matches from "./Matches";
+import "./Matches.css";
 
 const TeamMatches = ({ teamId }) => {
     const [matches, setMatches] = useState([]);
@@ -8,7 +9,10 @@ const TeamMatches = ({ teamId }) => {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        if (!teamId) return;
+        if (!teamId) {
+            setIsLoading(false);
+            return;
+        }
 
         let isActive = true;
         setIsLoading(true);
@@ -16,7 +20,7 @@ const TeamMatches = ({ teamId }) => {
 
         getTeamMatches(teamId)
             .then((data) => isActive && setMatches(data))
-            .catch(() => isActive && setError("Не вдалося завантажити матчі"))
+            .catch(() => isActive && setError("Не вдалося завантажити матчі команди. Спробуйте оновити сторінку."))
             .finally(() => isActive && setIsLoading(false));
 
         return () => {
@@ -24,14 +28,12 @@ const TeamMatches = ({ teamId }) => {
         };
     }, [teamId]);
 
-    if (isLoading) return <div>Завантаження...</div>;
-    if (error) return <div>{error}</div>;
+    if (isLoading) return <p className="fixtures__empty">Завантаження матчів…</p>;
+    if (error) return <p className="fixtures__empty fixtures__empty--error">{error}</p>;
 
     return (
-        <div className="matches_container">
-            {matches.map((match) => (
-                <Match match={match} key={match.id} />
-            ))}
+        <div className="fixtures-page">
+            <Matches matches={matches} defaultTab="FINISHED" />
         </div>
     );
 };

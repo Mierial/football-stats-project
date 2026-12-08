@@ -1,10 +1,10 @@
 import StadingsTable from '../components/StandingsTable/StandingsTable'
 import GroupTable from '../components/StandingsTable/GroupTable'
 import EntityHeader from '../components/Team/EntityHeader'
-import Matches from '../components/Matches/Matches'
+import TournamentMatches from '../components/Matches/TournamentMatches'
 import Scorers from '../components/Tabs/PlayerStats'
 import TournamentStats from '../components/TournamentStats'
-import { getLeagueTable, getLeagueMatchesByMatchday } from '../services/footballApi'
+import { getLeagueTable } from '../services/footballApi'
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 
@@ -23,7 +23,7 @@ const TournamentPage = () => {
 
     const COMPONENT_CHOICES = 
         {'table': StadingsTable, 
-         'matches': Matches,
+         'matches': TournamentMatches,
          'scorers': Scorers,   
          'stats': TournamentStats
         }

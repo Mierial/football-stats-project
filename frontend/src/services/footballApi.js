@@ -34,7 +34,7 @@ export const getMatchById = (matchId) => {
 }
 
 export const getTeamMatches = (teamId) => {
-    return request(`/matches/?team=${teamId}&status=FINISHED`)
+    return request(`/matches/?team=${teamId}`)
 }
 
 export const getPlayersStatsByTeam = (teamId) => {
