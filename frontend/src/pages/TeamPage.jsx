@@ -40,7 +40,7 @@ const TeamPage = () => {
             setIsLoading(true)
             getTeamDetails(teamId).then(data=>{
                 if(data.status=='pending'){
-                    timerId = setTimeout(loadTeam, 1500)
+                    timerId = setTimeout(loadTeam, 2000)
                 }
                 else{
                     setTeamData(data)
