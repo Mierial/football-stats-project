@@ -142,7 +142,7 @@ class TeamStatsViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = TeamStatsSerializer
     
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['group__tournament__code', 'group']
+    filterset_fields = ['group__tournament__code', 'group', 'group__tournament__external_id']
 
     def list(self, request, *args, **kwargs):
         league_code = request.query_params.get('group__tournament__code')

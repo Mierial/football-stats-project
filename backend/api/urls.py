@@ -27,6 +27,7 @@ router.register(r'groups', GroupViewSet, basename='group')
 router.register(r'tables', TeamStatsViewSet, basename='table') 
 router.register(r'teams', TeamViewSet, basename='team')
 router.register(r'player_stats', PlayerStatsViewSet, basename='stats')
+router.register(r'tournaments', TournamentViewSet, basename='tournament')
 
 urlpatterns = [
     path('home/', HomePageAPIView.as_view(), name='home-page'),

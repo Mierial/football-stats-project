@@ -97,7 +97,6 @@ class TournamentSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     days_to_end = serializers.ReadOnlyField()
-
     def to_representation(self, instance):
         repr = super().to_representation(instance)
 
