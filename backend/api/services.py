@@ -22,19 +22,34 @@ def sync_all_competitions():
 
     tournaments_ids = [c.get('id') for c in competitions_data if c.get('id')]
     actual_tournaments = Tournament.objects.filter(external_id__in=tournaments_ids)
+    countries_ids = [(c.get('area') or {}).get('id') 
+                     for c in competitions_data 
+                     if (c.get('area') or {}).get('id')]
+    actual_countries = Country.objects.filter(external_id__in=countries_ids)
+    countries_dict = {c.external_id: c for c in actual_countries}
     tournaments_dict = {t.external_id: t for t in actual_tournaments}
-    tournaments_to_update = []
+    tournaments_to_update  = []
 
     for tournament_data in competitions_data:
         tournament_obj = tournaments_dict.get(tournament_data.get('id'))
         if tournament_obj:
-            current_season_data = tournament_data.get('currentSeason')
+            area = tournament_data.get('area') or {}
+            country_obj = countries_dict.get(area.get('id'))
+            if country_obj:
+                tournament_obj.country = country_obj
+            current_season_data = tournament_data.get('currentSeason') or {}
             current_match_day = current_season_data.get('currentMatchday')
             tournament_obj.matchday = current_match_day
+            tournament_obj.start_date = current_season_data.get('startDate')
+            tournament_obj.end_date = current_season_data.get('endDate')
+            tournament_obj.image = tournament_data.get('emblem')
+            tournament_obj.code = tournament_data.get('code')
+            tournament_obj.name = tournament_data.get('name')
             tournaments_to_update.append(tournament_obj)
     if tournaments_to_update:
         Tournament.objects.bulk_update(tournaments_to_update,
-                                    fields=['matchday'])
+                                    fields=['matchday', 'start_date', 'end_date', 'name', 'code', 'image', 'country'])
+    return len(tournaments_to_update)
 
 def sync_all_countries():
     data = client.get_areas()
@@ -405,7 +420,7 @@ def sync_team_standings(group__tournament__code: str) -> dict | None:
             ['place', 'games_played', 'wins', 'draws', 'losses', 'points', 'goals_for', 'goals_against', 'goal_difference']
         )
         return {"status": "ok", "updated": len(team_standings_to_update)}
-    cache.delete(sync_team_standings(group__tournament__code))
+    cache.delete(sync_team_standings(group__tournament__code)) 
 
     return {"status": "empty", "updated": 0}
 
