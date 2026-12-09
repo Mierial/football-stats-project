@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 
 
 class FootballApiClient:
-    BASE_URL = 'http://api.football-data.org/v4'
+    BASE_URL = 'https://api.football-data.org/v4'
 
     def __init__(self, api_key):
         self.headers = {
@@ -46,4 +46,3 @@ class FootballApiClient:
 
     def get_all_competitions(self) ->list[dict] | None:
          return self._base_request(f"competitions")
-    
