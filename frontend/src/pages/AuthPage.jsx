@@ -1,97 +1,153 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import './AuthPage.css'
-const AuthPage = ({setIsAuthenticated, onSuccess}) => {
+
+
+const AuthPage = ({ setIsAuthenticated, onSuccess }) => {
     const [isLogin, setIsLogin] = useState(true)
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [email, setEmail] = useState('')
+    const [error, setError] = useState('')
+    const [isLoading, setIsLoading] = useState(false)
     const navigate = useNavigate()
-    
+
+    const switchMode = (loginMode) => {
+        setIsLogin(loginMode)
+        setError('')
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setError('')
+        setIsLoading(true)
+
         const endpoint = isLogin ? 'login' : 'register'
-
-        const payload = {
-            username: username,
-            password: password,  
-        }
-
-        if(!isLogin) {
+        const payload = { username, password }
+        if (!isLogin) {
             payload.email = email
         }
 
-        try{
+        try {
             const response = await fetch(`http://127.0.0.1:8000/auth/${endpoint}`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload)
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
             })
-            const data = await response.json()
-            if (response.ok && data){
-                localStorage.setItem('access', data.access);
-                localStorage.setItem('refresh', data.refresh);
+            const data = await response.json().catch(() => null)
+
+            if (response.ok && data) {
+                localStorage.setItem('access', data.access)
+                localStorage.setItem('refresh', data.refresh)
                 setIsAuthenticated(true)
-                if (onSuccess) onSuccess();
+                if (onSuccess) onSuccess()
                 navigate('/profile/me')
+            } else {
+                setError(getErrorMessage(data))
             }
-            else{
-                console.error('Server problem', data)
-            }
+        } catch (err) {
+            console.error(err)
+            setError('Server is not responding. Check your connection.')
+        } finally {
+            setIsLoading(false)
         }
-        catch(error){
-            console.log(error)
-        }   
     }
-   
 
     return (
-        <form onSubmit={handleSubmit}>
-        <div className="auth-page">
-                <div className="auth-page__label-cont">
-                <label className="auth-page__label" htmlFor="user-username">Username</label>
-                <input 
-                id='user-username'
-                type='text'
-                name='username'
-                value={username}
-                onChange={(e)=>setUsername(e.target.value)}
-                />
+        <form className="auth" onSubmit={handleSubmit} noValidate>
+            <div className="auth__header">
+                <h2 className="auth__title">{isLogin ? 'Welcome back' : 'Create account'}</h2>
+                <p className="auth__subtitle">
+                    {isLogin
+                        ? 'Log in to follow your teams and leagues.'
+                        : 'Sign up to save your favourite teams.'}
+                </p>
             </div>
-            <div className="auth-page__label-cont">
-                <label className="auth-page__label" htmlFor="user-password">Password</label>
-                <input 
-                id='user-password'
-                type='password'
-                name='password'
-                value={password}
-                onChange={(e)=>setPassword(e.target.value)}
-                />
+
+            <div className="auth__tabs" role="tablist">
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isLogin}
+                    className={`auth__tab ${isLogin ? 'is-active' : ''}`}
+                    onClick={() => switchMode(true)}
+                >
+                    Log in
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!isLogin}
+                    className={`auth__tab ${!isLogin ? 'is-active' : ''}`}
+                    onClick={() => switchMode(false)}
+                >
+                    Sign up
+                </button>
             </div>
-            {!isLogin && (<div className="auth-page__label-cont">
-                <label className="auth-page__label" htmlFor="user-email">Email</label>
-                <input 
-                id='user-email'
-                type='email'
-                name='email'
-                value={email}
-                onChange={(e)=>setEmail(e.target.value)}
-                />
-            </div>)}
-        </div>
-        
-        <button className="auth-page__submit" type="submit">{isLogin ? 'Login' : 'Register'}</button>
-        <button 
-        type="button" 
-        className="auth-page__change-mode" 
-        onClick={()=>{setIsLogin(!isLogin)}}
-        >
-            Switch to {isLogin ? 'register' : 'login'}
-        </button>
-        
+
+            <div className="auth__fields">
+                <div className="auth__field">
+                    <label className="auth__label" htmlFor="user-username">Username</label>
+                    <input
+                        className="auth__input"
+                        id="user-username"
+                        type="text"
+                        name="username"
+                        autoComplete="username"
+                        placeholder="Your username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
+                </div>
+
+                {!isLogin && (
+                    <div className="auth__field">
+                        <label className="auth__label" htmlFor="user-email">Email</label>
+                        <input
+                            className="auth__input"
+                            id="user-email"
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+                )}
+
+                <div className="auth__field">
+                    <label className="auth__label" htmlFor="user-password">Password</label>
+                    <input
+                        className="auth__input"
+                        id="user-password"
+                        type="password"
+                        name="password"
+                        autoComplete={isLogin ? 'current-password' : 'new-password'}
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                </div>
+            </div>
+
+            {error && <p className="auth__error" role="alert">{error}</p>}
+
+            <button className="auth__submit" type="submit" disabled={isLoading}>
+                {isLoading ? 'Please wait…' : isLogin ? 'Log in' : 'Create account'}
+            </button>
+
+            <p className="auth__switch">
+                {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
+                <button type="button" className="auth__switch-link" onClick={() => switchMode(!isLogin)}>
+                    {isLogin ? 'Sign up' : 'Log in'}
+                </button>
+            </p>
         </form>
     )
 }
+
 export default AuthPage;
