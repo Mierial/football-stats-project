@@ -22,6 +22,8 @@ class Tournament(models.Model):
     
     @property
     def days_to_end(self):
+        if not self.end_date:
+            return None 
         days = (self.end_date - self.start_date).days
         return max(0, days)
 

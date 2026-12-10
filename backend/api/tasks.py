@@ -49,7 +49,7 @@ def sync_match_info_task(self, match_id: int):
         autoretry_for=(requests.exceptions.Timeout, requests.exceptions.ConnectionError),
         retry_backoff=60,
 )
-def sync_team_standings_task(self, code):
+def sync_team_standings_task(self, code): 
     try:
         sync_team_standings(code)
     except requests.exceptions.HTTPError as exc:

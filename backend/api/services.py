@@ -1,5 +1,6 @@
 from django.db.models.functions import Round
 import requests
+from django.utils.dateparse import parse_date
 from django.conf import settings
 from api.models import Team, Country, Tournament, Player, MatchEvent,PlayerStats, Match, Group, TeamStats
 from django.db import transaction
@@ -12,6 +13,16 @@ from django.core.cache import cache
 client = FootballApiClient(settings.FOOTBALL_API_KEY)
 leagues = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
 
+def is_valid_date(value) -> bool:
+    if value is None:
+        return False
+    try:
+        parsed_date = parse_date(value)
+    except ValueError:
+        return False
+    if parsed_date is None:
+        return False
+    return True
 
 def sync_all_competitions():
     data = client.get_all_competitions()
@@ -40,8 +51,12 @@ def sync_all_competitions():
             current_season_data = tournament_data.get('currentSeason') or {}
             current_match_day = current_season_data.get('currentMatchday')
             tournament_obj.matchday = current_match_day
-            tournament_obj.start_date = current_season_data.get('startDate')
-            tournament_obj.end_date = current_season_data.get('endDate')
+            start_date = current_season_data.get('startDate')
+            end_date = current_season_data.get('endDate')
+
+            tournament_obj.start_date = start_date if is_valid_date(start_date) else None
+            tournament_obj.end_date = end_date if is_valid_date(end_date) else None
+            
             tournament_obj.image = tournament_data.get('emblem')
             tournament_obj.code = tournament_data.get('code')
             tournament_obj.name = tournament_data.get('name')
