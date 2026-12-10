@@ -15,6 +15,9 @@
   --points-color: #fbbf24;
   --login-btn-bg: rgba(255, 255, 255, 0.05);
   --login-btn-border: rgba(255, 255, 255, 0.15);
+  --brand-btn-bg: #4f46e5;
+  --brand-btn-bg-hover: #6366f1;
+  --on-brand: #ffffff;
   --team-logo-shadow: drop-shadow(0 4px 12px rgba(249, 248, 248, 0.1));
   --country-logo-shadow: 0 0 4px rgba(255, 255, 255, 0.2);
 }
@@ -35,6 +38,9 @@
   --points-color: #ea580c;
   --login-btn-bg: rgba(0, 0, 0, 0.05);
   --login-btn-border: rgba(0, 0, 0, 0.2);
+  --brand-btn-bg: #4f46e5;
+  --brand-btn-bg-hover: #4338ca;
+  --on-brand: #ffffff;
   --team-logo-shadow: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.7));
   --country-logo-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
 }

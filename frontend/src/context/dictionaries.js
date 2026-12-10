@@ -7,7 +7,8 @@ export const availableLanguages = [
 export const UA = {
     language: 'Українська',
     searchPlaceholder: "Пошук...",
-    loginBtn: "УВІЙТИ",
+    loginBtn: "Увійти",
+    profileBtn: "Профіль",
     playoffBracket: "СІТКА ПЛЕЙ-ОФ",
     menu: "Меню",
     liveFootball: "Матчі онлайн",
@@ -26,7 +27,8 @@ export const UA = {
 export const EN = {
     language: 'English',
     searchPlaceholder: "Type to search...",
-    loginBtn: "LOGIN",
+    loginBtn: "Log in",
+    profileBtn: "Profile",
     playoffBracket: "PLAY-OFF BRACKET",
     menu: "Menu",
     liveFootball: "Live football",
@@ -45,7 +47,8 @@ export const EN = {
 export const RU = {
     language: 'русский',
     searchPlaceholder: "Поиск...",
-    loginBtn: "ВОЙТИ",
+    loginBtn: "Войти",
+    profileBtn: "Профиль",
     playoffBracket: "СЕТКА ПЛЕЙ-ОФФ",
     menu: "Меню",
     liveFootball: "Матчи онлайн",
