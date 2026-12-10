@@ -1,7 +1,7 @@
 import pytest
 from django.conf import settings
 from rest_framework.test import APIClient
-from api.tests.conftest import create_match,change_cache_path
+from api.tests.conftest import create_match
 from api.services import standings_cache_key
 from django.core.cache import cache
 
