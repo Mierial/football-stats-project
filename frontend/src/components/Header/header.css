@@ -46,29 +46,75 @@
   align-self: center;
 }
 
-.header__button--login {
-  font-family: 'Inter', sans-serif;
-  display: flex;
+
+.header__auth-btn {
+  --auth-btn-bg: var(--brand-btn-bg);
+  --auth-btn-bg-hover: var(--brand-btn-bg-hover);
+  --auth-btn-color: var(--on-brand);
+  --auth-btn-border: transparent;
+  --auth-btn-radius: 8px;
+  --auth-btn-height: 36px;
+  --auth-btn-padding-x: 0.95rem;
+
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 16px;
-  color: var(--text-light);
-  font-size: 14px;
-  font-weight: 600; 
-  letter-spacing: 0.5px;
-  background-color: var(--login-btn-bg); 
-  border: 1px solid var(--login-btn-border); 
-  border-radius: 6px; 
-  cursor: pointer; 
-  transition: all 0.2s ease-in-out; 
+  gap: 0.5rem;
+  height: var(--auth-btn-height);
+  padding: 0 var(--auth-btn-padding-x);
+  background-color: var(--auth-btn-bg);
+  border: 1px solid var(--auth-btn-border);
+  border-radius: var(--auth-btn-radius);
+  color: var(--auth-btn-color);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-.button-icon{
-  color: var(--text-light)
+.header__auth-btn:hover {
+  background-color: var(--auth-btn-bg-hover);
 }
 
-.header__button--login:hover {
-  background-color: var(--button-color);
+.header__auth-btn:active {
+  transform: translateY(1px);
+}
+
+.header__auth-btn:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+.header__auth-icon {
+  flex-shrink: 0;
+}
+
+.header__auth-btn--ghost {
+  --auth-btn-bg: var(--login-btn-bg);
+  --auth-btn-bg-hover: var(--button-color);
+  --auth-btn-color: var(--text-light);
+  --auth-btn-border: var(--login-btn-border);
+}
+
+@media (max-width: 640px) {
+  .header__auth-btn {
+    --auth-btn-padding-x: 0;
+    width: var(--auth-btn-height);
+  }
+
+  .header__auth-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__auth-btn {
+    transition: none;
+  }
 }
 
 .header__github {

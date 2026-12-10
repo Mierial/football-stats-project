@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, memo } from 'react';
-import './Header.css'
+import { useEffect, useRef, useState, memo, useCallback } from 'react';
+import './header.css'
 import { Sun, Moon, User, LogInIcon } from 'lucide-react';
 import { useContext } from 'react';
 import { LanguageContext } from '../../context/LanguageContext';
@@ -11,7 +11,9 @@ import { Link } from 'react-router-dom';
 const Header = (props) => {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [search, setSearch] = useState('');
-    const [isAuthenticated, setIsAuthenticated] = useState(false)
+
+    const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('access')))
+    const closeAuth = useCallback(() => setIsAuthOpen(false), []);
     const onInput = (value) => {
       setSearch(value);
     };
@@ -52,16 +54,27 @@ const Header = (props) => {
                         
                     </select>
                         <div className="header__group--actions">
-                            {!isAuthenticated ? (<button className="header__button--login" onClick={()=>{setIsAuthOpen(true)}}>
-                                <User className="button-icon" size="18"></User>
-                                <span>{isAuthenticated ? 'profile' : 'login'}</span>
-                            </button>
-                        ) : (
-                        <Link to="profile/me" className="header__button--login">
-                            <span>profile</span>
-                        </Link>)
-                        }
-                            <Modal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)}>
+                            {!isAuthenticated ? (
+                                <button
+                                    type="button"
+                                    className="header__auth-btn"
+                                    onClick={() => setIsAuthOpen(true)}
+                                    aria-label={choosedLanguage.loginBtn}
+                                >
+                                    <LogInIcon className="header__auth-icon" size={16} aria-hidden="true" />
+                                    <span className="header__auth-label">{choosedLanguage.loginBtn}</span>
+                                </button>
+                            ) : (
+                                <Link
+                                    to="/profile/me"
+                                    className="header__auth-btn header__auth-btn--ghost"
+                                    aria-label={choosedLanguage.profileBtn}
+                                >
+                                    <User className="header__auth-icon" size={16} aria-hidden="true" />
+                                    <span className="header__auth-label">{choosedLanguage.profileBtn}</span>
+                                </Link>
+                            )}
+                            <Modal isOpen={isAuthOpen} onClose={closeAuth} label="Log in or sign up">
                                 <AuthPage 
                                     setIsAuthenticated={setIsAuthenticated} 
                                     onSuccess={() => setIsAuthOpen(false)} 
