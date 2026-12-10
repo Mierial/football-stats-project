@@ -1,7 +1,7 @@
 from datetime import date
 import pytest
 from django.core.cache import cache
-from api.models import Team, Tournament, TeamStats, Match, Group
+from api.models import Team, Tournament, TeamStats, Match, Group, Country
 import pytest
 from django.utils import timezone
 
@@ -32,6 +32,7 @@ def tournament():
         code='ucfl',
         start_date=date(2026, 8, 1),
         end_date=date(2027, 5, 31),
+        matchday=12
         )
 
 
@@ -87,4 +88,11 @@ def team(tournament):
         stadium='Olimpiyskiy',
         coach='Test Coach',
         main_league=tournament,
+    )
+
+@pytest.fixture
+def country():
+    return Country.objects.create(
+        external_id=1,
+        name="Ukraine",
     )
