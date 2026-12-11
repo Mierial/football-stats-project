@@ -1,4 +1,5 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404
+from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
 from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats
@@ -240,6 +241,10 @@ class HomePageAPIView(APIView):
         ]
 
         top_league_matches_data = LeagueMatchesSerializer(top_league_matches, many=True).data
+            top_tournament_matches = {code: [] for code in top_leagues_code}
+            for m in matches:
+                if m.tournament.code in top_leagues_code:
+                    top_tournament_matches[m.tournament.code].append(m)
 
         response_data = {
             'matches': {
@@ -248,14 +253,27 @@ class HomePageAPIView(APIView):
                 'tomorrow': MatchSerializer(tomorrow_matches, many=True).data,
             },
             'standings': team_standings_data,
+            top_tournaments = Tournament.objects.filter(code__in=top_leagues_code)
+            top_tournaments_dict = {t.code: t for t in top_tournaments}
 
             'top_league_matches': top_league_matches_data
         }
+            top_league_matches = [
+                {'tournament': tournament, 'matches': top_tournament_matches[code]} for code, tournament in top_tournaments_dict.items()
+            ]
 
         return Response(response_data, status=status.HTTP_200_OK)
         
+            top_league_matches_data = LeagueMatchesSerializer(top_league_matches, many=True).data
 
+            response_data = { 
+                'leagues': top_league_matches_data
+            }
+            
+            cache.set(redis_key, response_data, ttl)
+            return Response(response_data, status=status.HTTP_200_OK)
 
+        return Response(redis_data, status=200)
 
 class TournamentStatisticAPIView(APIView): 
     def get(self, request, external_id):

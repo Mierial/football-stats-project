@@ -243,12 +243,22 @@ class PlayerStatsSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class CompactTeamStandingsSerializer(serializers.ModelSerializer):
-    team_name = serializers.CharField(source='team.name', read_only=True)
-    team_logo = serializers.URLField(source='team.logo', read_only=True)
-
+    image = serializers.SerializerMethodField()
     class Meta:
         model = TeamStats
-        fields = ['place', 'team_name', 'team_logo' ,'games_played', 'goal_difference', 'points']
+        fields = ['place', 'team','games_played', 'goal_difference', 'points', 'image']
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['team'] = {
+            'id': instance.team.external_id,
+            'name': instance.team.name,
+        }
+
+        return representation
+
+    def get_image(self, obj):
+        return obj.team.image
 
 
 class LeagueMatchesSerializer(serializers.Serializer):

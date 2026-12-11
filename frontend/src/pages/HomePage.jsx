@@ -1,33 +1,57 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getHomePage } from "../services/footballApi";
-import Matches from "../components/Matches/Matches";
+import { parseApiDate, toApiDate } from "../utils/dates";
+import LeagueMatchesList from "../components/Matches/LeagueMatchesList";
+import DateSwitcher from "../components/DateSwitcher/DateSwitcher";
 import "./HomePage.css";
 
 const HomePage = () => {
-    const [matches, setMatches] = useState({});
+    const [searchParams, setSearchParams] = useSearchParams();
+    // Exactly what is in the address bar: "2026-12-11", "abc" or null. Checked by the backend, not here.
+    const dateFromUrl = searchParams.get("date");
+
+    const [leagues, setLeagues] = useState([]);
+    const [shownDate, setShownDate] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [dayOfMatch] = useState("today");
+
+    const changeSelectedDate = (newDate) => {
+        setSearchParams({ date: toApiDate(newDate) }, { replace: true });
+    };
 
     useEffect(() => {
         let isActive = true;
+        setIsLoading(true);
+        setError(null);
 
-        getHomePage()
-            .then((data) => isActive && setMatches(data.matches ?? {}))
-            .catch(() => isActive && setError("Не вдалося завантажити матчі. Спробуйте оновити сторінку."))
-            .finally(() => isActive && setIsLoading(false));
+        getHomePage(dateFromUrl)
+            .then((data) => {
+                if (!isActive) return;
+                setLeagues(data.leagues ?? []);
+                // The backend accepted the date, so now it is safe to turn it into a Date.
+                // No date in the URL -> the backend showed today.
+                setShownDate(parseApiDate(dateFromUrl) ?? new Date());
+            })
+            .catch(() => {
+                if (isActive) setError("Не вдалося завантажити матчі. Перевірте дату або оновіть сторінку.");
+            })
+            .finally(() => {
+                if (isActive) setIsLoading(false);
+            });
 
         return () => {
             isActive = false;
         };
-    }, []);
-
-    if (isLoading) return <p className="fixtures__empty">Завантаження матчів…</p>;
-    if (error) return <p className="fixtures__empty fixtures__empty--error">{error}</p>;
+    }, [dateFromUrl]);
 
     return (
         <div className="home-page__container fixtures-page">
-            <Matches matches={matches[dayOfMatch] ?? []} />
+            {shownDate && <DateSwitcher selectedDate={shownDate} onDateChange={changeSelectedDate} />}
+
+            {isLoading && <p className="fixtures__empty">Завантаження матчів…</p>}
+            {!isLoading && error && <p className="fixtures__empty fixtures__empty--error">{error}</p>}
+            {!isLoading && !error && <LeagueMatchesList leagues={leagues} />}
         </div>
     );
 };

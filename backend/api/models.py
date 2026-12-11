@@ -185,8 +185,8 @@ class Match(models.Model):
     matchday = models.IntegerField(default=0, null=True, blank=True)
     
     class Meta:
+        ordering=['-date']
         verbose_name = 'Матч'
-        
         verbose_name_plural = 'Матчі'
     def __str__(self):
         return f"{self.home_team} {self.home_goals}:{self.away_goals} {self.away_team}"
