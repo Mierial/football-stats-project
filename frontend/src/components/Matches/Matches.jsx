@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Match from "./Match";
 import "./Matches.css";
 
@@ -21,11 +21,13 @@ const dayTitle = (dateString) => {
     return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const groupByDay = (matches) => {
+const groupByDay = (matches, newestFirst = false) => {
     const groups = [];
     const byKey = {};
     [...matches]
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .sort((a, b) =>
+            newestFirst ? new Date(b.date) - new Date(a.date) : new Date(a.date) - new Date(b.date)
+        )
         .forEach((match) => {
             const key = dayKey(match.date);
             if (!byKey[key]) {
@@ -37,25 +39,13 @@ const groupByDay = (matches) => {
     return groups;
 };
 
-const LIVE_STATUSES = ["IN_PLAY", "PAUSED"];
-
 const Matches = ({ matches = [], defaultTab = "ALL" }) => {
     const [activeTab, setActiveTab] = useState(defaultTab);
-    const [now, setNow] = useState(Date.now());
-
-    // Поки є матчі в лайві, раз на 30 секунд оновлюємо час, щоб хвилина йшла.
-    const hasLive = matches.some((m) => LIVE_STATUSES.includes(m.status));
-    useEffect(() => {
-        if (!hasLive) return;
-        const timer = setInterval(() => setNow(Date.now()), 30000);
-        return () => clearInterval(timer);
-    }, [hasLive]);
-
     const filterBy = (statuses) =>
         statuses ? matches.filter((m) => statuses.includes(m.status)) : matches;
 
     const { statuses } = STATUS_TABS.find((tab) => tab.value === activeTab);
-    const groups = groupByDay(filterBy(statuses));
+    const groups = groupByDay(filterBy(statuses), activeTab === "FINISHED");
 
     return (
         <section className="fixtures">
@@ -85,7 +75,7 @@ const Matches = ({ matches = [], defaultTab = "ALL" }) => {
                         <h3 className="fixtures__day-title">{group.title}</h3>
                         <div className="fixtures__list">
                             {group.matches.map((match) => (
-                                <Match match={match} now={now} key={match.id} />
+                                <Match match={match} key={match.id} />
                             ))}
                         </div>
                     </div>

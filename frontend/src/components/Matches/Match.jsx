@@ -7,23 +7,11 @@ const formatTime = (dateString) =>
     dateString
         ? new Date(dateString).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })
         : "—";
-const getLiveMinute = (match, now) => {
-    if (match.current_minute) return match.current_minute;
-    if (!match.date) return null;
-
-    const elapsed = Math.floor((now - new Date(match.date)) / 60000);
-    if (elapsed < 1) return 1;
-    if (elapsed <= 45) return elapsed;
-    if (elapsed < 60) return "45+";
-    const minute = elapsed - 15;
-    return minute > 90 ? "90+" : minute;
-};
-
-const getStatus = (match, now) => {
+const getStatus = (match) => {
     if (match.status === "PAUSED") return { text: "Перерва", kind: "live" };
     if (LIVE.includes(match.status)) {
-        const minute = getLiveMinute(match, now);
-        return { text: minute ? `${minute}′` : "Live", kind: "live" };
+        // Minute only if the API sent it; otherwise just the "Live" badge, no guessing
+        return { text: match.current_minute ? `${match.current_minute}′` : "", kind: "live" };
     }
     if (FINISHED.includes(match.status)) return { text: "Кінець", kind: "finished" };
     if (match.status === "POSTPONED") return { text: "Перенесено", kind: "off" };
@@ -39,8 +27,8 @@ const TeamLine = ({ team, goals, showScore, isWinner, isLoser }) => (
     </div>
 );
 
-const Match = ({ match, now = Date.now() }) => {
-    const status = getStatus(match, now);
+const Match = ({ match }) => {
+    const status = getStatus(match);
     const showScore = status.kind === "live" || status.kind === "finished";
     const finished = status.kind === "finished";
     const homeWon = finished && match.home_goals > match.away_goals;
