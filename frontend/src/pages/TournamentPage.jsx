@@ -1,5 +1,4 @@
 import StadingsTable from '../components/StandingsTable/StandingsTable'
-import GroupTable from '../components/StandingsTable/GroupTable'
 import EntityHeader from '../components/Team/EntityHeader'
 import TournamentMatches from '../components/Matches/TournamentMatches'
 import Scorers from '../components/Tabs/PlayerStats'
