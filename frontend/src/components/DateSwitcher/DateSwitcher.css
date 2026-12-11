@@ -1,0 +1,77 @@
+.date-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.date-switcher__arrow,
+.date-switcher__current,
+.date-switcher__today {
+  height: 36px;
+  border: var(--border);
+  border-radius: 8px;
+  background-color: var(--button-color);
+  color: var(--text-light);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.date-switcher__arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  flex-shrink: 0;
+}
+
+.date-switcher__current-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.date-switcher__current {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* First letter of "пт, 12 грудня" in upper case */
+.date-switcher__current span::first-letter {
+  text-transform: uppercase;
+}
+
+.date-switcher__today {
+  padding: 0 0.875rem;
+  color: var(--brand-purple);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.date-switcher__arrow:hover,
+.date-switcher__current:hover,
+.date-switcher__today:hover {
+  border-color: var(--brand-purple);
+}
+
+.date-switcher__arrow:focus-visible,
+.date-switcher__current:focus-visible,
+.date-switcher__today:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+.date-switcher__calendar-input {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

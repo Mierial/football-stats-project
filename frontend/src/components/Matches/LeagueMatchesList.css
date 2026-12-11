@@ -1,0 +1,123 @@
+.league-list__toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: var(--border);
+}
+
+/* Tabs already draw their own bottom border; the toolbar draws it instead */
+.league-list__toolbar .fixtures__tabs {
+  border-bottom: 0;
+}
+
+.league-list__toggle-all {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.league-list__toggle-all:hover {
+  color: var(--title-color);
+}
+
+.league-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.league-group {
+  overflow: hidden;
+  border: var(--border);
+  border-radius: 10px;
+  background-color: var(--background-color);
+}
+
+.league-group__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background-color: var(--button-color);
+  color: var(--title-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.league-group__header:hover {
+  background-color: color-mix(in srgb, var(--button-color) 80%, var(--brand-purple));
+}
+
+.league-group__header:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: -2px;
+}
+
+.league-group__logo {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.league-group__titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.league-group__country {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.league-group__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.league-group__count {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.league-group__chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.league-group.is-collapsed .league-group__chevron {
+  transform: rotate(-90deg);
+}
+
+.league-group__matches {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .league-group__chevron {
+    transition: none;
+  }
+}

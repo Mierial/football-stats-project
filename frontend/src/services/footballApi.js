@@ -48,10 +48,11 @@ export const getTeamOverview = (teamId) => {
     return request(`/teams/${teamId}/overview`)
 }
 
-export const getHomePage = () => {
-    return request('/home')
-}
-
 export const getTournamentStats = (tournamentId) => {
     return request(`/tournaments/${tournamentId}/stats`)
+}
+
+// date: string from the URL as is, or null (then the backend uses today)
+export const getHomePage = (date) => {
+    return request(date ? `/home/?date=${date}` : '/home/')
 }
