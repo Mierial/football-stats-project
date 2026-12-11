@@ -72,3 +72,21 @@ def test_zero_requests_team_while_cached(client, team, tournament, django_assert
     response = client.get('/teams/10/')
     with django_assert_num_queries(0):
         response = client.get('/teams/10/')
+
+
+@pytest.mark.django_db()
+def test_home_page_requests_count(client, tournament, django_assert_num_queries, home_team, away_team):
+    create_match(1, tournament, home_team, away_team, 2, 2, matchday=1, status='FINISHED')
+    create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='LIVE')
+    with django_assert_num_queries(2):
+        response = client.get('/home/?date=2026-12-11')
+    assert response.status_code == 200
+
+@pytest.mark.django_db()
+def test_home_page_requests_count_cached(client, tournament, django_assert_num_queries, home_team, away_team):
+    create_match(1, tournament, home_team, away_team, 2, 2, matchday=1, status='FINISHED')
+    create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='LIVE')
+    response = client.get('/home/?date=2026-12-11')
+    with django_assert_num_queries(0):
+        response = client.get('/home/?date=2026-12-11')
+    assert response.status_code == 200

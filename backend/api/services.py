@@ -13,6 +13,10 @@ from django.core.cache import cache
 client = FootballApiClient(settings.FOOTBALL_API_KEY)
 leagues = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
 
+def home_page_cache_key(date):
+    return f"home:{date}"
+
+
 def is_valid_date(value) -> bool:
     if value is None:
         return False
@@ -56,7 +60,7 @@ def sync_all_competitions():
 
             tournament_obj.start_date = start_date if is_valid_date(start_date) else None
             tournament_obj.end_date = end_date if is_valid_date(end_date) else None
-            
+
             tournament_obj.image = tournament_data.get('emblem')
             tournament_obj.code = tournament_data.get('code')
             tournament_obj.name = tournament_data.get('name')
@@ -388,13 +392,18 @@ def sync_live_matches() -> list | None:
     for match_data in data['matches']:
         match_obj = matches_dict.get(match_data['id'])
         if match_obj:
-            match_obj.home_goals = match_data['score']['fullTime']['home']
-            match_obj.away_goals = match_data['score']['fullTime']['away']
+            api_home_goals = match_data['score']['fullTime']['home']
+            api_away_goals = match_obj.away_goals = match_data['score']['fullTime']['away']
+            if match_obj.home_goals != api_home_goals or match_obj.away_goals != api_away_goals:
+                cache.delete(home_page_cache_key(match_obj.date))
+            match_obj.home_goals = api_home_goals
+            match_obj.away_goals = api_away_goals
             match_obj.current_minute = match_data.get('minute')
             if match_data.get('status') == 'FINISHED' and match_obj.status != 'FINISHED':
                 league_code = match_data['competition'].get('code')
                 league_to_update_standings.add(league_code)
-            match_obj.status = match_data['status']
+            match_obj.status = match_data.get('status')
+        
             matches_to_update.append(match_obj)
 
     if matches_to_update:

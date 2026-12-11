@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 from rest_framework import viewsets
 from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats
 from .serializers import MatchSerializer, TournamentSerializer, GroupSerializer, TeamBaseSerializer, TeamStatsSerializer, PlayerSerializer, PlayerStatsSerializer, TeamListSerializer, TeamOverviewSerializer, HomePageSerializer, CompactTeamStandingsSerializer, UserSerializer, LeagueMatchesSerializer
-from .services import get_tournament_stats, standings_cache_key
+from .services import get_tournament_stats, standings_cache_key, home_page_cache_key, is_valid_date
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.filters import OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -12,7 +12,6 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import action
 from .filters import MatchFilter
-from datetime import timedelta
 from django.utils import timezone
 from .tasks import sync_team_task, sync_match_info_task
 from django.core.cache import cache
@@ -194,76 +193,48 @@ class PlayerStatsViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class HomePageAPIView(APIView):
-    @method_decorator(cache_page(60))
     def get(self, request):
-        today = timezone.now().date()
-        yesterday = today - timedelta(days=1)
-        tomorrow = today + timedelta(days=1)
-        top_leagues_code = ['PL', 'PD', 'SA', 'BL1', 'FL1']
+        date_param = request.query_params.get('date')
+        if date_param is None:
+            selected_date = today
+        if not is_valid_date(date_param):
+            return Response({'detail': 'date must be YYYY-MM-DD'}, status=400)
+        
+        redis_key = home_page_cache_key(date_param)
+        redis_data = cache.get(redis_key)
+        today = timezone.localdate()
+        selected_date = parse_date(date_param)
+        if redis_data is None:
+            if selected_date < today:
+                ttl = 60 * 60 * 24      # past: results are final
+            elif selected_date == today:
+                ttl = 60 * 5               # today: live matches change every minute
+            else:
+                ttl = 60 * 60 #future: user can open in the noon
+            year, month, day = date_param.split('-')
 
-        all_matches = list(
-            Match.objects.select_related('home_team', 'away_team', 'tournament')
-            .filter(date__range=(yesterday, tomorrow))
-            .order_by('date')
-        )
+            top_leagues_code = ['PL', 'PD', 'SA', 'BL1', 'FL1']
+            all_matches = list(
+                Match.objects.select_related('home_team', 'away_team', 'tournament')
+                .filter(date__year=year,
+                        date__month=month,
+                        date__day=day)
+                .order_by('date')
+            )
+            matches = [m for m in all_matches]
 
-        raw_standings = TeamStats.objects.filter(group__tournament__code__in=top_leagues_code).select_related('team', 'group__tournament').order_by('place')
-
-        grouped_standings = {code: [] for code in top_leagues_code}
-        TOP_N_TEAMS = 6
-        for stats in raw_standings:
-            league_code = stats.group.tournament.code
-
-            if len(grouped_standings[league_code]) < TOP_N_TEAMS: 
-                grouped_standings[league_code].append(stats)
-
-        yesterday_matches = [m for m in all_matches if m.date.date() == yesterday]
-        today_matches = [m for m in all_matches if m.date.date() == today]
-        tomorrow_matches = [m for m in all_matches if m.date.date() == tomorrow]
-
-
-        top_tournament_matches = {code: [] for code in top_leagues_code}
-        for m in yesterday_matches:
-            if m.tournament.code in top_leagues_code:
-                top_tournament_matches[m.tournament.code].append(m)
-
-
-        team_standings_data = {
-            code: CompactTeamStandingsSerializer(standings, many=True).data for code, standings in grouped_standings.items() 
-        }
-
-        top_tournaments = Tournament.objects.filter(code__in=top_leagues_code)
-        top_tournaments_dict = {t.code: t for t in top_tournaments}
-
-
-        top_league_matches = [
-            {'tournament': tournament, 'matches': top_tournament_matches[code]} for code, tournament in top_tournaments_dict.items()
-        ]
-
-        top_league_matches_data = LeagueMatchesSerializer(top_league_matches, many=True).data
             top_tournament_matches = {code: [] for code in top_leagues_code}
             for m in matches:
                 if m.tournament.code in top_leagues_code:
                     top_tournament_matches[m.tournament.code].append(m)
 
-        response_data = {
-            'matches': {
-                'yesterday': MatchSerializer(yesterday_matches, many=True).data,
-                'today': MatchSerializer(today_matches, many=True).data,
-                'tomorrow': MatchSerializer(tomorrow_matches, many=True).data,
-            },
-            'standings': team_standings_data,
             top_tournaments = Tournament.objects.filter(code__in=top_leagues_code)
             top_tournaments_dict = {t.code: t for t in top_tournaments}
 
-            'top_league_matches': top_league_matches_data
-        }
             top_league_matches = [
                 {'tournament': tournament, 'matches': top_tournament_matches[code]} for code, tournament in top_tournaments_dict.items()
             ]
 
-        return Response(response_data, status=status.HTTP_200_OK)
-        
             top_league_matches_data = LeagueMatchesSerializer(top_league_matches, many=True).data
 
             response_data = { 
