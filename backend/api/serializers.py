@@ -19,6 +19,25 @@ class UserSerializer(serializers.ModelSerializer):
         )
         return user
 
+
+class TournamentSerializer(serializers.ModelSerializer):
+    class Meta: 
+        model = Tournament
+        fields = '__all__'
+
+    days_to_end = serializers.ReadOnlyField()
+    def to_representation(self, instance):
+        repr = super().to_representation(instance)
+
+        if instance.country:
+            repr['country'] = {
+                'id': instance.country.id,
+                'name': instance.country.name,
+                'flag': instance.country.flag
+            }
+        else:
+            repr['country'] = None
+        return repr
 class PlayerSerializer(serializers.ModelSerializer):
     position_name = serializers.CharField(
         source='get_position_display', read_only=True
@@ -51,6 +70,7 @@ class MatchSerializer(serializers.ModelSerializer):
     away_goals = serializers.IntegerField(min_value=0, max_value=99)
     id = serializers.IntegerField(source='external_id')
     events = MatchEventSerializer(many=True, read_only=True)
+    tournament = TournamentSerializer(read_only=True)
     class Meta:
         model = Match
         fields = ['id', 'home_team', 'away_team', 'home_goals', 'status', 'current_minute',
@@ -90,25 +110,6 @@ class MatchSerializer(serializers.ModelSerializer):
             )
         
         return data
-
-class TournamentSerializer(serializers.ModelSerializer):
-    class Meta: 
-        model = Tournament
-        fields = '__all__'
-
-    days_to_end = serializers.ReadOnlyField()
-    def to_representation(self, instance):
-        repr = super().to_representation(instance)
-
-        if instance.country:
-            repr['country'] = {
-                'id': instance.country.id,
-                'name': instance.country.name,
-                'flag': instance.country.flag
-            }
-        else:
-            repr['country'] = None
-        return repr
 
 class GroupSerializer(serializers.ModelSerializer):
     class Meta:
@@ -230,6 +231,7 @@ class TeamOverviewSerializer(serializers.ModelSerializer):
 
 
 class HomePageSerializer(serializers.Serializer):
+    tournament = TournamentSerializer()
     matches = MatchSerializer(many=True)
     standings = TeamStatsSerializer(many=True)
 
@@ -247,3 +249,8 @@ class CompactTeamStandingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = TeamStats
         fields = ['place', 'team_name', 'team_logo' ,'games_played', 'goal_difference', 'points']
+
+
+class LeagueMatchesSerializer(serializers.Serializer):
+    tournament = TournamentSerializer()
+    matches = MatchSerializer(many=True)

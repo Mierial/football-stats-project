@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render
 from rest_framework.views import APIView
 from rest_framework import viewsets
 from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats
-from .serializers import MatchSerializer, TournamentSerializer, GroupSerializer, TeamBaseSerializer, TeamStatsSerializer, PlayerSerializer, PlayerStatsSerializer, TeamListSerializer, TeamOverviewSerializer, HomePageSerializer, CompactTeamStandingsSerializer, UserSerializer
+from .serializers import MatchSerializer, TournamentSerializer, GroupSerializer, TeamBaseSerializer, TeamStatsSerializer, PlayerSerializer, PlayerStatsSerializer, TeamListSerializer, TeamOverviewSerializer, HomePageSerializer, CompactTeamStandingsSerializer, UserSerializer, LeagueMatchesSerializer
 from .services import get_tournament_stats, standings_cache_key
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.filters import OrderingFilter
@@ -220,9 +220,26 @@ class HomePageAPIView(APIView):
         today_matches = [m for m in all_matches if m.date.date() == today]
         tomorrow_matches = [m for m in all_matches if m.date.date() == tomorrow]
 
+
+        top_tournament_matches = {code: [] for code in top_leagues_code}
+        for m in yesterday_matches:
+            if m.tournament.code in top_leagues_code:
+                top_tournament_matches[m.tournament.code].append(m)
+
+
         team_standings_data = {
             code: CompactTeamStandingsSerializer(standings, many=True).data for code, standings in grouped_standings.items() 
         }
+
+        top_tournaments = Tournament.objects.filter(code__in=top_leagues_code)
+        top_tournaments_dict = {t.code: t for t in top_tournaments}
+
+
+        top_league_matches = [
+            {'tournament': tournament, 'matches': top_tournament_matches[code]} for code, tournament in top_tournaments_dict.items()
+        ]
+
+        top_league_matches_data = LeagueMatchesSerializer(top_league_matches, many=True).data
 
         response_data = {
             'matches': {
@@ -231,6 +248,8 @@ class HomePageAPIView(APIView):
                 'tomorrow': MatchSerializer(tomorrow_matches, many=True).data,
             },
             'standings': team_standings_data,
+
+            'top_league_matches': top_league_matches_data
         }
 
         return Response(response_data, status=status.HTTP_200_OK)
