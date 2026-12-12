@@ -91,6 +91,7 @@ def sync_live_matches_task():
         return
 
     finished_leagues = sync_live_matches()
-    for code in finished_leagues:
-        sync_team_standings_task.delay(code)
+    if finished_leagues:
+        for code in finished_leagues:
+            sync_team_standings_task.delay(code)
 
