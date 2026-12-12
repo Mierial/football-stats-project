@@ -74,7 +74,7 @@ class MatchSerializer(serializers.ModelSerializer):
     class Meta:
         model = Match
         fields = ['id', 'home_team', 'away_team', 'home_goals', 'status', 'current_minute',
-                  'away_goals', 'stage', 'group', 'tournament', 'matchday', 'date', 'events']
+                  'away_goals', 'stage', 'group', 'tournament', 'matchday', 'date']
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)

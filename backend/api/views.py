@@ -56,7 +56,7 @@ class MatchViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['date']
     ordering = 'date'
     def get_queryset(self):
-        return Match.objects.select_related('home_team', 'away_team', 'tournament').prefetch_related('events__player__team').order_by('-date')
+        return Match.objects.select_related('home_team', 'away_team', 'tournament').order_by('-date')
 
     def retrieve(self):
         match_id = self.kwargs.get('external_id')
