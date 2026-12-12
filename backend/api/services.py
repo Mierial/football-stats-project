@@ -583,36 +583,9 @@ def get_tournament_stats(tournament):
     }
 
 def standings_cache_key(league_code: str) -> str:
-    return f"standings:{league_code}"
-
-
-
 results = [
     ('Arsenal', 'Chelsea', 2, 1),
     ('Chelsea', 'Liverpool', 0, 0),
     ('Liverpool', 'Arsenal', 3, 1),
 ]
-
-def calculated_points(home_team, away_team, home_score, away_score):
-    home_points = 0
-    away_points = 0
-    if home_score>away_score:
-        home_points+=3
-    elif home_score==away_score:
-        home_points+=1
-        away_points+=1
-    else:
-        away_points+=3
-    return {home_team: home_points, away_team:away_points}
-
-def made_standings(arr: list[tuple]):
-    results_dict = {}
-    for home_team, away_team, home_score, away_score in arr:
-        points = calculated_points(home_team, away_team, home_score, away_score)
-        results_dict[home_team] = points[home_team] if not results_dict.get(home_team) else results_dict[home_team] + points[home_team]
-        results_dict[away_team] = points[away_team] if not results_dict.get(away_team) else results_dict[away_team] + points[away_team]
-    sorted_standings = sorted(results_dict, key=lambda x: results_dict[x], reverse=True)
-    return [(team, results_dict.get(team)) for team in sorted_standings]
-
-
-print(made_standings(results))
+    return f"standings:{league_code}"
