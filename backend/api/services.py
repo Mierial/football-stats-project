@@ -583,9 +583,4 @@ def get_tournament_stats(tournament):
     }
 
 def standings_cache_key(league_code: str) -> str:
-results = [
-    ('Arsenal', 'Chelsea', 2, 1),
-    ('Chelsea', 'Liverpool', 0, 0),
-    ('Liverpool', 'Arsenal', 3, 1),
-]
     return f"standings:{league_code}"
