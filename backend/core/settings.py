@@ -35,6 +35,13 @@ API_TOURNAMENTS = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
+if not DEBUG:
+    SECURE_SSL_REDIRECT=True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24
+    SILENCED_SYSTEM_CHECKS = ['security.W021']
+
 ALLOWED_HOSTS=config('ALLOWED_HOSTS', cast=Csv(), default='')
 
 INSTALLED_APPS = [
