@@ -459,41 +459,6 @@ def sync_live_matches() -> list | None:
         )
     return list(league_to_update_standings)
 
-def sync_team_standings(group__tournament__code: str) -> dict | None:
-    data = client.get_team_standings(group__tournament__code)
-
-    if not data or not data.get('standings'):
-        return None
-    current_teams_standing = list(TeamStats.objects.filter(group__tournament__code=group__tournament__code).select_related('team'))
-    teams_standings_dict = {standing.team.external_id: standing for standing in current_teams_standing}
-    team_standings_to_update = []
-
-    for standing in data['standings'][0]['table']:
-        team_id = standing['team']['id']
-        standing_obj = teams_standings_dict.get(team_id)
-        if standing_obj:
-            standing_obj.place = standing['position']
-            standing_obj.games_played = standing['playedGames']
-            standing_obj.wins = standing['won']
-            standing_obj.draws = standing['draw']
-            standing_obj.losses = standing['lost']
-            standing_obj.points = standing['points']
-            standing_obj.goals_for = standing['goalsFor']
-            standing_obj.goals_against = standing['goalsAgainst']
-            standing_obj.goal_difference = standing['goalDifference']
-
-            team_standings_to_update.append(standing_obj)
-
-    if team_standings_to_update:
-        TeamStats.objects.bulk_update(
-            team_standings_to_update,
-            ['place', 'games_played', 'wins', 'draws', 'losses', 'points', 'goals_for', 'goals_against', 'goal_difference']
-        )
-        return {"status": "ok", "updated": len(team_standings_to_update)}
-    cache.delete(standings_cache_key(group__tournament__code)) 
-
-    return {"status": "empty", "updated": 0}
-
 
 def finish_match_and_update_standings(match_id: int, home_score: int, away_score: int) -> bool:
     with transaction.atomic():
