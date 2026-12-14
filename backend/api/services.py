@@ -444,7 +444,7 @@ def sync_team_standings(group__tournament__code: str) -> dict | None:
             ['place', 'games_played', 'wins', 'draws', 'losses', 'points', 'goals_for', 'goals_against', 'goal_difference']
         )
         return {"status": "ok", "updated": len(team_standings_to_update)}
-    cache.delete(sync_team_standings(group__tournament__code)) 
+    cache.delete(standings_cache_key(group__tournament__code)) 
 
     return {"status": "empty", "updated": 0}
 
