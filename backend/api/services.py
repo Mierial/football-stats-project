@@ -379,6 +379,52 @@ def sync_league_data(league):
             'current_minute',
             ]
         )
+
+def sync_team_standings(league_code):
+    data = client.get_team_standings(league_code)
+    if not data or not data.get('standings'):
+        return 0
+
+    tournament = Tournament.objects.get(code=league_code)
+    table = data['standings'][0]['table']
+
+    teams_ids = [row['team']['id'] for row in table]
+    teams_dict = {team.external_id: team for team in Team.objects.filter(external_id__in=teams_ids)}
+
+    group, _ = Group.objects.get_or_create(tournament=tournament, group_name='Regular Season')
+
+    team_standings = []
+    for row in table:
+        team = teams_dict.get(row['team']['id'])
+        if not team:
+            continue
+
+        team_standings.append(TeamStats(
+            team=team,
+            group=group,
+            place=row['position'],
+            games_played=row['playedGames'],
+            wins=row['won'],
+            draws=row['draw'],
+            losses=row['lost'],
+            points=row['points'],
+            goals_for=row['goalsFor'],
+            goals_against=row['goalsAgainst'],
+            goal_difference=row['goalDifference'],
+        ))
+
+    if team_standings:
+        TeamStats.objects.bulk_create(
+            team_standings,
+            update_conflicts=True,
+            unique_fields=['team', 'group'],
+            update_fields=['place', 'games_played', 'wins', 'draws', 'losses',
+                           'points', 'goals_for', 'goals_against', 'goal_difference'],
+        )
+
+    cache.delete(standings_cache_key(league_code))
+    return len(team_standings)
+
 def sync_live_matches() -> list | None:
     data = client.get_live_matches()
     if not data or not data.get('matches'):
