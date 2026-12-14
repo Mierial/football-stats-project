@@ -1,12 +1,11 @@
 services:
   web:
     build: ./backend
-    env_file: ./backend/.env
+    env_file: ./.env
     environment:
       DB_HOST: db
       CELERY_BROKER_URL: redis://redis:6379/0
       REDIS_CACHE_URL: redis://redis:6379/1
-      
     ports:
       - "8000:8000"
     depends_on:
@@ -36,7 +35,7 @@ services:
 
   celery:
     build: ./backend
-    env_file: ./backend/.env
+    env_file: ./.env
     command: celery -A core worker -l info
     environment:
       CELERY_BROKER_URL: redis://redis:6379/0
@@ -49,7 +48,7 @@ services:
   celery-beat:
     build: ./backend
     command: celery -A core beat -l info
-    env_file: ./backend/.env
+    env_file: ./.env
     environment:
       CELERY_BROKER_URL: redis://redis:6379/0
       REDIS_CACHE_URL: redis://redis:6379/1
