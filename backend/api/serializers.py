@@ -69,7 +69,6 @@ class MatchSerializer(serializers.ModelSerializer):
     home_goals = serializers.IntegerField(min_value=0, max_value=99)
     away_goals = serializers.IntegerField(min_value=0, max_value=99)
     id = serializers.IntegerField(source='external_id')
-    events = MatchEventSerializer(many=True, read_only=True)
     tournament = TournamentSerializer(read_only=True)
     class Meta:
         model = Match

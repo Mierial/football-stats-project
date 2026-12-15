@@ -254,6 +254,7 @@ def register_match_event(match, player, event_type: str, minute: int) -> MatchEv
         
     return event_obj
 
+
 def sync_match_info_by_id(match_id: int) -> dict | None:
     data = client.get_match(match_id)
     print(data)
@@ -380,7 +381,7 @@ def sync_league_data(league):
             ]
         )
 
-def sync_team_standings(league_code):
+def sync_team_standings(league_code: str) -> int:
     data = client.get_team_standings(league_code)
     if not data or not data.get('standings'):
         return 0
@@ -439,7 +440,7 @@ def sync_live_matches() -> list | None:
         match_obj = matches_dict.get(match_data['id'])
         if match_obj:
             api_home_goals = match_data['score']['fullTime']['home']
-            api_away_goals = match_obj.away_goals = match_data['score']['fullTime']['away']
+            api_away_goals = match_data['score']['fullTime']['away']
             if match_obj.home_goals != api_home_goals or match_obj.away_goals != api_away_goals:
                 cache.delete(home_page_cache_key(match_obj.date))
             match_obj.home_goals = api_home_goals
