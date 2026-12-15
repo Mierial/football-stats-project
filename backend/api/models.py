@@ -180,7 +180,7 @@ class Match(models.Model):
     status = models.CharField(max_length=20,
                               choices=MatchStatus.choices,
                               default=MatchStatus.SCHEDULED)
-    date = models.DateTimeField()
+    date = models.DateTimeField(default=timezone.now())
     current_minute = models.IntegerField(default = 0, null=True, blank=True)
     matchday = models.IntegerField(default=0, null=True, blank=True)
     
