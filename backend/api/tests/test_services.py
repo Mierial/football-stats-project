@@ -1,6 +1,7 @@
+from django.core.cache import cache
 from django.utils import timezone
-from api.services import get_tournament_stats, sync_all_competitions
-from api.models import Match, Tournament
+from api.services import get_tournament_stats, sync_all_competitions, sync_team_standings, sync_live_matches, home_page_cache_key
+from api.models import Match, Tournament, TeamStats, Team, Group
 from unittest.mock import patch
 from datetime import date
 import pytest
@@ -32,7 +33,6 @@ def test_stats_ignore_not_finished_matches(tournament, home_team, away_team):
     assert stats['total_goals'] == 5
 
 @pytest.mark.django_db
-
 def test_top_teams_sum_home_and_away_goals(tournament, home_team, away_team):
     create_match(1, tournament, home_team, away_team, 6, 2, matchday=1, status='FINISHED')
     create_match(2, tournament, away_team, home_team, 2, 3, matchday=2, status='FINISHED')
@@ -98,4 +98,131 @@ def test_sync_skips_tournament_with_invalid_date(country, help_tournament, tourn
     assert tournament.start_date is None
 
     mock_get.assert_called_once()
+
+@pytest.mark.django_db
+def test_sync_team_standings_updates_and_creates(tournament, home_team, away_team):
+    fake_response = {
+        "standings": [
+            {
+                "table": [
+                    {
+                        "position": 1,
+                        "team": {"id": 1},
+                        "playedGames": 10,
+                        "won": 8,
+                        "draw": 1,
+                        "lost": 1,
+                        "points": 25,
+                        "goalsFor": 22,
+                        "goalsAgainst": 8,
+                        "goalDifference": 14,
+                    },
+                    {
+                        "position": 2,
+                        "team": {"id": 999},  #there is no team with this id
+                        "playedGames": 10,
+                        "won": 7,
+                        "draw": 2,
+                        "lost": 1,
+                        "points": 23,
+                        "goalsFor": 20,
+                        "goalsAgainst": 9,
+                        "goalDifference": 11,
+                    },
+                ]
+            }
+        ]
+    }
+
+    with patch('api.services.client.get_team_standings') as mock_get:
+        mock_get.return_value=fake_response
+        result = sync_team_standings('ucfl')
+
+        assert TeamStats.objects.filter(team=home_team).exists()
+        stats = TeamStats.objects.get(team=home_team)
+        assert TeamStats.objects.count() == 1
+        assert stats.place == 1
+        assert stats.wins == 8
+
+        assert Group.objects.filter(tournament=tournament, group_name="Regular Season")
+        mock_get.return_value['standings'][0]['table'][0]['draw'] = 0
+        sync_team_standings('ucfl')
+
+    stats.refresh_from_db()
+
+    assert stats.draws == 0
+    assert TeamStats.objects.count() == 1
+
+@pytest.mark.django_db
+def test_sync_team_standings_return_zero_when_no_data(tournament):
+    fake_response = {
+        'standings': []
+    }
+
+    with patch('api.services.client.get_team_standings') as mock_get:
+        mock_get.return_value = fake_response
+        result = sync_team_standings('ucfl')
+
+        assert result == 0
+        assert TeamStats.objects.count() == 0
+
+@pytest.mark.django_db
+def test_sync_live_matches_updates_and_delete_cache(tournament, home_team, away_team, settings):
+    first_match = create_match(1, tournament, home_team, away_team, 0, 0, matchday=1, status='IN_PLAY', date="2026-12-14T18:00:00Z")
+    second_match = create_match(2, tournament, away_team, home_team, 2, 0, matchday=2, status='IN_PLAY', date="2026-12-15T20:00:00Z")
+
+    fake_response = {
+        "matches": [
+            {
+                "id": 1,
+                "utcDate": "2026-12-14T18:00:00Z",
+                "status": "FINISHED",
+                "minute": None,
+                "score": {"fullTime": {"home": 0, "away": 1}},
+                "competition": {"code": "ucfl"},
+            },
+            {
+                "id": 2,
+                "utcDate": "2026-12-15T20:00:00Z",
+                "status": "FINISHED",
+                "minute": None,
+                "score": {"fullTime": {"home": 3, "away": 1}},
+                "competition": {"code": "ucfl"},
+            },
+        ]
+    }
+    first_match.refresh_from_db()
+    second_match.refresh_from_db()
+
+    cache_key_first = home_page_cache_key(first_match.date)
+    cache_key_second = home_page_cache_key(second_match.date)
+
+    cache.set(cache_key_first, {})
+    cache.set(cache_key_second, {})
+
+
+    with patch('api.services.client.get_live_matches') as mock_get:
+        mock_get.return_value = fake_response
+        result = sync_live_matches()
+
+    first_match.refresh_from_db()
+    second_match.refresh_from_db()
     
+
+    assert Match.objects.filter(tournament__code='ucfl').count() == 2
+    assert first_match.home_goals ==0
+    assert first_match.away_goals == 1
+    assert first_match.tournament == tournament
+    assert first_match.status == 'FINISHED'
+
+    assert second_match.status == 'FINISHED'
+    assert second_match.away_goals == 1
+    assert second_match.home_goals == 3
+
+    assert first_match.current_minute is None
+    assert second_match.current_minute is None
+
+    assert cache.get(cache_key_first) is None
+    assert cache.get(cache_key_second) is None
+
+    assert result == ['ucfl']

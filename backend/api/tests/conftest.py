@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 import pytest
 from django.core.cache import cache
 from api.models import Team, Tournament, TeamStats, Match, Group, Country
@@ -46,7 +46,7 @@ def help_tournament():
         code='ucfl',
         )
 
-def create_match(external_id, tournament, home_team, away_team, home_goals, away_goals, matchday, status='FINISHED'):
+def create_match(external_id, tournament, home_team, away_team, home_goals, away_goals, matchday, date=timezone.now(), status='FINISHED'):
     return Match.objects.create(
         external_id=external_id,
         tournament=tournament,
@@ -56,7 +56,7 @@ def create_match(external_id, tournament, home_team, away_team, home_goals, away
         away_goals=away_goals,
         matchday=matchday,
         status=status,
-        date=timezone.now(),
+        date=date,
     )
 
 
