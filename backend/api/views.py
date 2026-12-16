@@ -195,6 +195,7 @@ class PlayerStatsViewSet(viewsets.ReadOnlyModelViewSet):
 class HomePageAPIView(APIView):
     def get(self, request):
         date_param = request.query_params.get('date')
+        today = timezone.localdate()
         if date_param is None:
             selected_date = today
         if not is_valid_date(date_param):
@@ -202,7 +203,6 @@ class HomePageAPIView(APIView):
         
         redis_key = home_page_cache_key(date_param)
         redis_data = cache.get(redis_key)
-        today = timezone.localdate()
         selected_date = parse_date(date_param)
         if redis_data is None:
             if selected_date < today:
