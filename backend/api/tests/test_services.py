@@ -165,41 +165,31 @@ def test_sync_team_standings_return_zero_when_no_data(tournament):
 
         assert result == 0
         assert TeamStats.objects.count() == 0
-
+def sync_live_matches_fake_response():
+    return {
+            "matches": [
+                {
+                    "id": 1,
+                    "status": "FINISHED",
+                    "minute": None,
+                    "score": {"fullTime": {"home": 0, "away": 1}},
+                    "competition": {"code": "ucfl"},
+                },
+                {
+                    "id": 2,
+                    "status": "FINISHED",
+                    "minute": None,
+                    "score": {"fullTime": {"home": 3, "away": 1}},
+                    "competition": {"code": "ucfl"},
+                },
+            ]
+        }
 @pytest.mark.django_db
-def test_sync_live_matches_updates_and_delete_cache(tournament, home_team, away_team, settings):
+def test_sync_live_matches_updates(tournament, home_team, away_team, settings):
     first_match = create_match(1, tournament, home_team, away_team, 0, 0, matchday=1, status='IN_PLAY', date="2026-12-14T18:00:00Z")
     second_match = create_match(2, tournament, away_team, home_team, 2, 0, matchday=2, status='IN_PLAY', date="2026-12-15T20:00:00Z")
 
-    fake_response = {
-        "matches": [
-            {
-                "id": 1,
-                "utcDate": "2026-12-14T18:00:00Z",
-                "status": "FINISHED",
-                "minute": None,
-                "score": {"fullTime": {"home": 0, "away": 1}},
-                "competition": {"code": "ucfl"},
-            },
-            {
-                "id": 2,
-                "utcDate": "2026-12-15T20:00:00Z",
-                "status": "FINISHED",
-                "minute": None,
-                "score": {"fullTime": {"home": 3, "away": 1}},
-                "competition": {"code": "ucfl"},
-            },
-        ]
-    }
-    first_match.refresh_from_db()
-    second_match.refresh_from_db()
-
-    cache_key_first = home_page_cache_key(first_match.date)
-    cache_key_second = home_page_cache_key(second_match.date)
-
-    cache.set(cache_key_first, {})
-    cache.set(cache_key_second, {})
-
+    fake_response = sync_live_matches_fake_response()
 
     with patch('api.services.client.get_live_matches') as mock_get:
         mock_get.return_value = fake_response
@@ -222,7 +212,23 @@ def test_sync_live_matches_updates_and_delete_cache(tournament, home_team, away_
     assert first_match.current_minute is None
     assert second_match.current_minute is None
 
+    assert result == ['ucfl']
+
+@pytest.mark.django_db
+def test_sync_live_matches_delete_cache(home_team, away_team, tournament):
+    first_match = create_match(1, tournament, home_team, away_team, 0, 0, matchday=1, status='IN_PLAY', date="2026-12-14T18:00:00Z")
+    second_match = create_match(2, tournament, away_team, home_team, 2, 0, matchday=2, status='IN_PLAY', date="2026-12-15T20:00:00Z")
+    first_match.refresh_from_db()
+    second_match.refresh_from_db()
+
+    cache_key_first = home_page_cache_key(first_match.date)
+    cache_key_second = home_page_cache_key(second_match.date)
+    
+    cache.set(cache_key_first, {})
+    cache.set(cache_key_second, {})
+
+    with patch('api.services.client.get_live_matches') as mock_get:
+        mock_get.return_value = sync_live_matches_fake_response()
+        sync_live_matches()   
     assert cache.get(cache_key_first) is None
     assert cache.get(cache_key_second) is None
-
-    assert result == ['ucfl']
