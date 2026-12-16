@@ -197,13 +197,13 @@ class HomePageAPIView(APIView):
         date_param = request.query_params.get('date')
         today = timezone.localdate()
         if date_param is None:
-            selected_date = today
-        if not is_valid_date(date_param):
+            date_param = today.isoformat()
+        elif not is_valid_date(date_param):
             return Response({'detail': 'date must be YYYY-MM-DD'}, status=400)
-        
+
         redis_key = home_page_cache_key(date_param)
         redis_data = cache.get(redis_key)
-        selected_date = parse_date(date_param)
+        selected_date = parse_date(date_param) 
         if redis_data is None:
             if selected_date < today:
                 ttl = 60 * 60 * 24      # past: results are final
@@ -211,14 +211,10 @@ class HomePageAPIView(APIView):
                 ttl = 60 * 5               # today: live matches change every minute
             else:
                 ttl = 60 * 60 #future: user can open in the noon
-            year, month, day = date_param.split('-')
-
             top_leagues_code = ['PL', 'PD', 'SA', 'BL1', 'FL1']
             all_matches = list(
                 Match.objects.select_related('home_team', 'away_team', 'tournament')
-                .filter(date__year=year,
-                        date__month=month,
-                        date__day=day)
+                .filter(date__date=selected_date)
                 .order_by('date')
             )
             matches = [m for m in all_matches]
