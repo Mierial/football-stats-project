@@ -41,6 +41,7 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24
     SILENCED_SYSTEM_CHECKS = ['security.W021']
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ALLOWED_HOSTS=config('ALLOWED_HOSTS', cast=Csv(), default='')
 

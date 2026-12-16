@@ -452,7 +452,7 @@ def sync_live_matches() -> list | None:
             match_obj.status = match_data.get('status')
         
             matches_to_update.append(match_obj)
-
+   
     if matches_to_update:
         Match.objects.bulk_update(
             matches_to_update, 
