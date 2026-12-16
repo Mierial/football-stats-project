@@ -43,3 +43,24 @@
     color: var(--text-light);
     transform: scale(1.1);
 }
+
+
+/* Mobile */
+@media (max-width: 600px) {
+  .team-page__navigation {
+    justify-content: flex-start;
+    gap: 16px;
+    padding-inline: 12px;
+    overflow-x: auto;
+  }
+
+  .navigation__button {
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .navigation__button--active {
+    transform: none;
+  }
+}

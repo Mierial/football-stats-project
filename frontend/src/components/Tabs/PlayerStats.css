@@ -121,3 +121,43 @@
 .active{
     color: var(--active-color);
 }
+
+/* Mobile */
+@media (max-width: 600px) {
+  .player-stats__window {
+    padding: 12px;
+  }
+
+  .player_stats__filter-options,
+  .player_stats__item {
+    grid-template-columns: 28px 40px minmax(0, 1fr) 48px 48px;
+    padding: 10px 6px;
+  }
+
+  .player-stats__image {
+    width: 36px;
+    height: 36px;
+  }
+
+  .player-stats__info {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .player-stats__name {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player-stats__goals,
+  .player-stats__assists {
+    font-size: 14px;
+  }
+
+  .filter-options__button {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+}

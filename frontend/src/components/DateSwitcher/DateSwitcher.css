@@ -75,3 +75,15 @@
   opacity: 0;
   pointer-events: none;
 }
+
+
+/* Mobile */
+@media (max-width: 480px) {
+  .date-switcher__current {
+    font-size: 0.875rem;
+  }
+
+  .date-switcher__today {
+    padding: 0 0.625rem;
+  }
+}

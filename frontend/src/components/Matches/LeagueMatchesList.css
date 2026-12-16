@@ -121,3 +121,15 @@
     transition: none;
   }
 }
+
+
+/* Mobile */
+@media (max-width: 600px) {
+  .league-list__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .league-group__header {
+    padding: 10px;
+  }
+}

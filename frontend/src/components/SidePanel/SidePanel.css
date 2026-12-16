@@ -57,3 +57,39 @@
   font-weight: 600;
   transform: translateX(8px);
 }
+
+/* Mobile: horizontal scrollable menu */
+@media (max-width: 900px) {
+  .side-panel {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    border-right: none;
+    border-bottom: var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .side-panel__title {
+    flex-shrink: 0;
+    margin-bottom: 0;
+    font-size: 1.2rem;
+  }
+
+  .side-panel__navigation {
+    flex-direction: row;
+    gap: 1em;
+  }
+
+  .side-panel__btn {
+    width: auto;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .side-panel__btn:hover,
+  .side-panel__btn.active {
+    transform: none;
+  }
+}

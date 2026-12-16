@@ -199,3 +199,40 @@
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 8px rgba(82, 196, 26, 0.5);
 }
+
+
+/* Mobile */
+@media (max-width: 600px) {
+  .page-header {
+    padding: 12px 16px;
+  }
+
+  .page-header__breadcrumbs {
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .page-header__main-info {
+    gap: 12px;
+  }
+
+  .page-header__logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .page-header__details {
+    gap: 8px;
+  }
+
+  .page-header__card {
+    flex: 1 1 120px;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .page-header__date {
+    width: 100%;
+    min-width: 0;
+  }
+}

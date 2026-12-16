@@ -81,3 +81,24 @@ header { grid-area: header; }
 }
 
 p { display: inline; }
+
+/* Mobile: side panel moves above content */
+@media (max-width: 900px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'header'
+      'side-panel'
+      'main-content';
+  }
+
+  .main-content {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --padding-inline: 1em;
+  }
+}

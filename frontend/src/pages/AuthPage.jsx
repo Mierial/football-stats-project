@@ -4,6 +4,7 @@ import './AuthPage.css'
 
 
 const AuthPage = ({ setIsAuthenticated, onSuccess }) => {
+    const AUTH_URL = import.meta.env.VITE_API_URL;
     const [isLogin, setIsLogin] = useState(true)
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -29,7 +30,7 @@ const AuthPage = ({ setIsAuthenticated, onSuccess }) => {
         }
 
         try {
-            const response = await fetch(`http://127.0.0.1:8000/auth/${endpoint}`, {
+            const response = await fetch(`${AUTH_URL}/auth/${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

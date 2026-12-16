@@ -239,3 +239,37 @@
 .tournament-stats__message--error {
     color: var(--active-color);
 }
+
+/* Mobile */
+@media (max-width: 600px) {
+  .tournament-stats {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .tournament-stats__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tournament-stats__card {
+    padding: 12px;
+  }
+
+  .tournament-stats__label {
+    font-size: 11px;
+  }
+
+  .tournament-stats__value {
+    font-size: 22px;
+  }
+
+  .tournament-stats__team {
+    grid-template-columns: 20px minmax(0, 1fr) 60px 30px;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .tournament-stats__column-track {
+    height: 110px;
+  }
+}

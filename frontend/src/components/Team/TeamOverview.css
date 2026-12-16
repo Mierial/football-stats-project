@@ -330,3 +330,63 @@
 .table-row.active .points-cell {
   color: var(--points-color);
 }
+
+
+/* Mobile */
+@media (max-width: 600px) {
+  .team-overview-wrapper {
+    padding: 16px var(--padding-inline);
+  }
+
+  .overview-card {
+    padding: 16px;
+  }
+
+  .next-match-card {
+    padding: 24px 12px;
+  }
+
+  .league-badge {
+    margin-bottom: 20px;
+  }
+
+  .match-content {
+    gap: 8px;
+  }
+
+  .team-logo-wrapper {
+    width: 56px;
+    height: 56px;
+    padding: 8px;
+  }
+
+  .team-name {
+    font-size: 0.9rem;
+  }
+
+  .match-date {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .card-title {
+    margin-bottom: 16px;
+  }
+
+  .form-list {
+    gap: 4px;
+  }
+
+  .form-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 0.875rem;
+  }
+
+  .standings-table th,
+  .standings-table td {
+    padding: 10px 8px;
+  }
+}

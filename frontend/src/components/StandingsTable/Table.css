@@ -78,3 +78,35 @@
   width: 100%;
   font-size: 1rem;
 }
+
+/* Mobile: narrower columns, goals for/against hidden */
+@media (max-width: 600px) {
+  .group-header,
+  .team-container {
+    grid-template-columns: 24px minmax(0, 1fr) repeat(6, 28px);
+    font-size: 0.8125rem;
+  }
+
+  .group-header__goal-for,
+  .group-header__goal-against,
+  .team-container__goals_for,
+  .team-container__goals_against {
+    display: none;
+  }
+
+  .team-container__info {
+    min-width: 0;
+    gap: 0.4rem;
+  }
+
+  .team-container__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-container__image {
+    width: 22px;
+    height: 22px;
+  }
+}

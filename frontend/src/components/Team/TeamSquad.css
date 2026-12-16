@@ -136,3 +136,35 @@
   font-weight: 700;
   color: var(--active-color, #27ae60);
 }
+
+/* Mobile: two cards per row */
+@media (max-width: 600px) {
+  .players-section__title {
+    font-size: 1.25rem;
+  }
+
+  .players-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .player-card__header {
+    height: 150px;
+  }
+
+  .player-card__team-logo {
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .player-card__body {
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .player-card__name {
+    font-size: 0.95rem;
+  }
+}
