@@ -102,3 +102,18 @@ p { display: inline; }
     --padding-inline: 1em;
   }
 }
+
+
+.in-progress {
+  padding: 2rem var(--padding-inline);
+  text-align: center;
+}
+
+.in-progress__title {
+  margin-bottom: 0.5rem;
+  color: var(--title-color);
+}
+
+.in-progress__text {
+  color: var(--text-muted);
+}

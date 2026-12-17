@@ -9,6 +9,9 @@ import HomePage from './pages/HomePage'
 
 import { Route, Routes } from 'react-router-dom'
 import UserProfilePage from './pages/UserProfilePage'
+import NewsPage from './pages/NewsPage'
+import TeamsPage from './pages/TeamsPage'
+import StatsPage from './pages/StatsPage'
 import Match from './components/Matches/Match'
 
 function App() {
@@ -31,6 +34,9 @@ function App() {
             <Route path='/home' element={<HomePage />}></Route>
             <Route path='/profile/me' element={<UserProfilePage/>}></Route>
             <Route path='/matches/:matchId' element={<Match/>}></Route>
+            <Route path='/news' element={<NewsPage />}></Route>
+            <Route path='/teams' element={<TeamsPage />}></Route>
+            <Route path='/stats' element={<StatsPage />}></Route>
           </Routes>
         </div>
       </div>

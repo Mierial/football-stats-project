@@ -10,77 +10,44 @@ import { Link } from 'react-router-dom';
 
 const Header = (props) => {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
-    const [search, setSearch] = useState('');
-
     const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('access')))
     const closeAuth = useCallback(() => setIsAuthOpen(false), []);
-    const onInput = (value) => {
-      setSearch(value);
-    };
-
     const {
         toggleTheme,
         isDarkTheme,
     } = props
-
-
-    const{
-        choosedLanguage,
-        languageChangeHandler,
-        availableLanguages,
-        language
-    } = useContext(LanguageContext)
-
     return (
         <header>
             <div className="header__container">
-                <label htmlFor="search" className="header__label">
-                    <input 
-                    type="text" 
-                    id="search" 
-                    placeholder={choosedLanguage.searchPlaceholder} 
-                    className='header__input'
-                    value={search}
-                    onChange={(e)=>{onInput(e.target.value)}}
-                    />
-                </label>
                 <div className="header__group--items">
-
-                    <label htmlFor="choosedLanguage"></label>
-                    <select name="choosedLanguage" id="choosedLanguage" onChange={languageChangeHandler} value={language}>
-                        {availableLanguages.map((currLanguage)=>{
-                            return <option key={currLanguage.key} value={currLanguage.key}>{currLanguage.value}</option>
-                        })}
-                        
-                    </select>
-                        <div className="header__group--actions">
-                            {!isAuthenticated ? (
-                                <button
-                                    type="button"
-                                    className="header__auth-btn"
-                                    onClick={() => setIsAuthOpen(true)}
-                                    aria-label={choosedLanguage.loginBtn}
-                                >
-                                    <LogInIcon className="header__auth-icon" size={16} aria-hidden="true" />
-                                    <span className="header__auth-label">{choosedLanguage.loginBtn}</span>
-                                </button>
-                            ) : (
-                                <Link
-                                    to="/profile/me"
-                                    className="header__auth-btn header__auth-btn--ghost"
-                                    aria-label={choosedLanguage.profileBtn}
-                                >
-                                    <User className="header__auth-icon" size={16} aria-hidden="true" />
-                                    <span className="header__auth-label">{choosedLanguage.profileBtn}</span>
-                                </Link>
-                            )}
-                            <Modal isOpen={isAuthOpen} onClose={closeAuth} label="Log in or sign up">
-                                <AuthPage 
-                                    setIsAuthenticated={setIsAuthenticated} 
-                                    onSuccess={() => setIsAuthOpen(false)} 
-                                />
-                            </Modal>
-                        </div>
+                    <div className="header__group--actions">
+                        {!isAuthenticated ? (
+                            <button
+                                type="button"
+                                className="header__auth-btn"
+                                onClick={() => setIsAuthOpen(true)}
+                                aria-label={Логін}
+                            >
+                                <LogInIcon className="header__auth-icon" size={16} aria-hidden="true" />
+                                <span className="header__auth-label">{Логін}</span>
+                            </button>
+                        ) : (
+                            <Link
+                                to="/profile/me"
+                                className="header__auth-btn header__auth-btn--ghost"
+                                aria-label={Профіль}
+                            >
+                                <User className="header__auth-icon" size={16} aria-hidden="true" />
+                                <span className="header__auth-label">{Профіль}</span>
+                            </Link>
+                        )}
+                        <Modal isOpen={isAuthOpen} onClose={closeAuth} label="Log in or sign up">
+                            <AuthPage 
+                                setIsAuthenticated={setIsAuthenticated} 
+                                onSuccess={() => setIsAuthOpen(false)} 
+                            />
+                        </Modal>
+                    </div>
 
                 <div className="header__group--actions">
                     <button className="header__theme-toggle" onClick={toggleTheme}>
