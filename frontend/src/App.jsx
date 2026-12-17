@@ -1,7 +1,6 @@
 import { useState} from 'react'
 import Header from './components/Header/Header'
 import SidePanel from './components/SidePanel/SidePanel'
-import { LanguageProvider } from './context/LanguageContext'
 
 import TournamentPage from './pages/TournamentPage'
 import TeamPage from './pages/TeamPage'
