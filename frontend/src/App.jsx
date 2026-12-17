@@ -12,6 +12,7 @@ import NewsPage from './pages/NewsPage'
 import TeamsPage from './pages/TeamsPage'
 import StatsPage from './pages/StatsPage'
 import Match from './components/Matches/Match'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   console.log('app')
