@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { getPlayersStatsByTeam, getPlayersStatsByTournament } from "../../services/footballApi"
 import './PlayerStats.css'
+import Skeleton from '../Skeleton/Skeleton'
 
 const PlayerStats = ({teamId, teamStats}) => {
 
@@ -41,7 +42,7 @@ const PlayerStats = ({teamId, teamStats}) => {
     }, [tournamentCode, teamId, activeFilter]);
 
     if(isLoading){ 
-        return <div className="">Завантаження данних</div> 
+        return <div className="player-stats__window"><Skeleton rows={8} height={56} /></div> 
     }
     
     const filteredStatsByGoals = [...playersStat].sort((a,b)=>b.goals-a.goals) 

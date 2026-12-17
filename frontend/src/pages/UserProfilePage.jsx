@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; 
+import Skeleton from "../components/Skeleton/Skeleton";
 const UserProfilePage = () => {
     const BASE_URL = import.meta.env.VITE_API_URL
     const [isLoading, setIsLoading] = useState(true)
@@ -69,7 +70,7 @@ const UserProfilePage = () => {
         getUserProfile()
     }, [navigate])
 
-    if(isLoading) { return <div className="">downloading</div> }
+    if (isLoading) return <Skeleton rows={4} height={56} />
     if(!user) {return <div>Error</div>}
 
     return (

@@ -22,7 +22,6 @@ function App() {
     };
 
   return (
-    <LanguageProvider >
       <div className="app-grid" data-theme={isDarkTheme ? 'dark' : 'light'}>
         <Header  toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} />
         <SidePanel />
@@ -30,16 +29,16 @@ function App() {
           <Routes>
             <Route path='/tournament/:leagueCode' element={<TournamentPage/>}></Route>
             <Route path='team/:teamId' element={<TeamPage />}></Route>
-            <Route path='/home' element={<HomePage />}></Route>
+            <Route path='/' element={<HomePage />}></Route>
             <Route path='/profile/me' element={<UserProfilePage/>}></Route>
             <Route path='/matches/:matchId' element={<Match/>}></Route>
             <Route path='/news' element={<NewsPage />}></Route>
             <Route path='/teams' element={<TeamsPage />}></Route>
             <Route path='/stats' element={<StatsPage />}></Route>
+            <Route path='*' element={<NotFoundPage />} />
           </Routes>
         </div>
       </div>
-    </LanguageProvider>
   )
 }
 

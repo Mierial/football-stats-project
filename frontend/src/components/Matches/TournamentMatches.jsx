@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getLeagueMatchesByMatchday } from "../../services/footballApi";
 import Matches from "./Matches";
 import "./Matches.css";
+import Skeleton from '../Skeleton/Skeleton'
 
 const VISIBLE_AROUND = 4;
 
@@ -66,7 +67,7 @@ const TournamentMatches = ({ tournamentCode, currentMatchday }) => {
                 </button>
             </nav>
 
-            {isLoading && <p className="fixtures__empty">Завантаження матчів…</p>}
+            {isLoading && <Skeleton rows={6} height={56} />}
             {!isLoading && error && <p className="fixtures__empty fixtures__empty--error">{error}</p>}
             {!isLoading && !error && <Matches matches={matches} />}
         </div>

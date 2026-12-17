@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getTeamMatches } from "../../services/footballApi";
 import Matches from "./Matches";
 import "./Matches.css";
+import Skeleton from '../Skeleton/Skeleton'
 
 const TeamMatches = ({ teamId }) => {
     const [matches, setMatches] = useState([]);
@@ -28,7 +29,7 @@ const TeamMatches = ({ teamId }) => {
         };
     }, [teamId]);
 
-    if (isLoading) return <p className="fixtures__empty">Завантаження матчів…</p>;
+    if (isLoading) return <Skeleton rows={6} height={56} />;
     if (error) return <p className="fixtures__empty fixtures__empty--error">{error}</p>;
 
     return (

@@ -6,6 +6,7 @@ import TournamentStats from '../components/TournamentStats'
 import { getLeagueTable } from '../services/footballApi'
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
+import Skeleton from '../components/Skeleton/Skeleton'
 
 const TournamentPage = () => {
     const [teamStandings, setTeamStandings] = useState([])
@@ -44,7 +45,7 @@ const TournamentPage = () => {
         })
     }, [leagueCode])
     
-    if (isLoading) return <div>Завантаження таблиці...</div>;
+    if (isLoading) return <Skeleton rows={10} height={40} />;
     if (!teamStandings) return <div>Не вдалося завантажити дані.</div>;
 
 

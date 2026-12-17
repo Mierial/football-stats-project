@@ -8,6 +8,7 @@ import TeamMatches from '../components/Matches/TeamMatches';
 import TeamSquad from '../components/Team/TeamSquad'
 import StandingsTable from '../components/StandingsTable/StandingsTable';
 import TeamOverview from '../components/Team/TeamOverview';
+import Skeleton from '../components/Skeleton/Skeleton'
 
 const COMPONENT_CHOICES = {
     'matches': TeamMatches,
@@ -66,7 +67,7 @@ const TeamPage = () => {
           .catch(err => console.error(err))
           .finally(() => setIsLoading(false));
       }, [tabId]);
-    if (isLoading ) return <div>Завантаження данних</div>
+    if (isLoading) return <Skeleton rows={6} height={64} />
     if (!teamData) return <div>Не вдалося завантажити дані</div>
 
     const SelectedComponent = COMPONENT_CHOICES[tabId]

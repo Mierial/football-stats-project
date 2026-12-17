@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getTeamOverview } from "../../services/footballApi";
 import './TeamOverview.css';
+import Skeleton from '../Skeleton/Skeleton'
 
 const TeamOverview = ({ teamId }) => {
   const [data, setData] = useState(null);
@@ -21,10 +22,8 @@ const TeamOverview = ({ teamId }) => {
 
   if (isLoading) {
     return (
-      <div className="team-overview-wrapper" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
-        <div style={{ color: 'var(--title-color)', fontSize: '1.25rem', fontWeight: 'bold' }}>
-          Завантаження даних...
-        </div>
+      <div className="team-overview-wrapper">
+        <Skeleton rows={4} height={120} />
       </div>
     );
   }

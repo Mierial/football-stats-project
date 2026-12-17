@@ -1,5 +1,5 @@
 export const sidebarLinks = [
-    { id: 'match-center', labelKey: 'Матч-Центр', path: '/home' },
+    { id: 'match-center', labelKey: 'Матч-Центр', path: '/' },
     { id: 'news', labelKey: 'Новини', path: '/news' },
     { id: 'teams', labelKey: 'Клуби', path: '/teams' },
     { id: 'stats', labelKey: 'Статистика', path: '/stats' },

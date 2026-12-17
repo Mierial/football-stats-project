@@ -5,6 +5,7 @@ import { parseApiDate, toApiDate } from "../utils/dates";
 import LeagueMatchesList from "../components/Matches/LeagueMatchesList";
 import DateSwitcher from "../components/DateSwitcher/DateSwitcher";
 import "./HomePage.css";
+import Skeleton from '../components/Skeleton/Skeleton'
 
 const HomePage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -49,7 +50,7 @@ const HomePage = () => {
         <div className="home-page__container fixtures-page">
             {shownDate && <DateSwitcher selectedDate={shownDate} onDateChange={changeSelectedDate} />}
 
-            {isLoading && <p className="fixtures__empty">Завантаження матчів…</p>}
+            {isLoading && <Skeleton rows={6} height={56} />}
             {!isLoading && error && <p className="fixtures__empty fixtures__empty--error">{error}</p>}
             {!isLoading && !error && <LeagueMatchesList leagues={leagues} />}
         </div>

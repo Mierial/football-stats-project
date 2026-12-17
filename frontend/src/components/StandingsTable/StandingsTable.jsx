@@ -2,6 +2,7 @@ import TableHeader from "./TableHeader";
 import TeamItem from "./TeamItem";
 import { getLeagueTable } from "../../services/footballApi";
 import {useState, useEffect} from "react"
+import Skeleton from '../Skeleton/Skeleton'
 const StandingsTable = ({tournamentCode}) => { 
   const [teamStats, setTeamStats] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -15,7 +16,7 @@ const StandingsTable = ({tournamentCode}) => {
       .finally(()=>setIsLoading(false))
     }
   }, [tournamentCode])
-  if(isLoading) return <div className="">{"Загрузка таблиці"}</div>
+  if(isLoading) return <div className="main-content__table"><Skeleton rows={10} height={40} /></div>
   return ( 
     <div className="main-content__table">
       <TableHeader />

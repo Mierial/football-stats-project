@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getTournamentStats } from "../services/footballApi";
 import "./TournamentStats.css";
+import Skeleton from './Skeleton/Skeleton'
 
 const toPercent = (part, total) => `${(part / total) * 100}%`;
 
@@ -26,7 +27,7 @@ const TournamentStats = ({ tournamentId }) => {
     }, [tournamentId]);
 
     if (isLoading) {
-        return <p className="tournament-stats__message">Завантаження...</p>;
+        return <div className="tournament-stats"><Skeleton rows={5} height={60} /></div>;
     }
 
     if (error) {
