@@ -1,0 +1,5 @@
+football.dychenko.dev {
+    root * /srv/frontend
+    try_files {path} /index.html
+    file_server
+}
