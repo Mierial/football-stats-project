@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState, memo, useCallback } from 'react';
+import {useState, memo, useCallback } from 'react';
 import './header.css'
 import { Sun, Moon, User, LogInIcon } from 'lucide-react';
-import { useContext } from 'react';
-import { LanguageContext } from '../../context/LanguageContext';
 import { Modal } from '../Auth/Modal'
 import AuthPage from '../../pages/AuthPage';
-import UserProfilePage from '../../pages/UserProfilePage';
 import { Link } from 'react-router-dom';
 
 const Header = (props) => {
