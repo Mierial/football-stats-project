@@ -203,7 +203,7 @@ class HomePageAPIView(APIView):
 
         redis_key = home_page_cache_key(date_param)
         redis_data = cache.get(redis_key)
-        selected_date = parse_date(date_param) 
+        selected_date = parse_date(date_param)
         if redis_data is None:
             if selected_date < today:
                 ttl = 60 * 60 * 24      # past: results are final

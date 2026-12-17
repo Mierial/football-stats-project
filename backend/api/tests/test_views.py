@@ -90,3 +90,17 @@ def test_home_page_requests_count_cached(client, tournament, django_assert_num_q
     with django_assert_num_queries(0):
         response = client.get('/home/?date=2026-12-11')
     assert response.status_code == 200
+
+@pytest.mark.django_db
+def test_home_page_with_invalid_date(client, tournament, home_team, away_team):
+    create_match(1, tournament, home_team, away_team, 2, 2, matchday=1, status='FINISHED', date="2026-12-16")
+    create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='LIVE', date="2026-12-17")
+    response = client.get('/home/?date=2026-35')
+    assert response.status_code == 400      
+
+    response = client.get('/home/')
+    assert response.status_code == 200
+
+    response = client.get('/home/?date=2026-12-17')
+    assert response.status_code == 200
+    
