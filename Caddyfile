@@ -1,3 +1,7 @@
+api.football.dychenko.dev {
+    reverse_proxy web:8000
+}
+
 football.dychenko.dev {
     root * /srv/frontend
     try_files {path} /index.html
