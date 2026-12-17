@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; 
 const UserProfilePage = () => {
+    const BASE_URL = import.meta.env.VITE_API_URL
     const [isLoading, setIsLoading] = useState(true)
     const [user, setUser] = useState(null)
     const navigate = useNavigate();
@@ -14,7 +15,7 @@ const UserProfilePage = () => {
 
         const refreshToken = async() => {
             try{
-                const response = await fetch('http://127.0.0.1:8000/auth/refresh', {
+                const response = await fetch(`${BASE_URL}/auth/refresh`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ refresh: localStorage.getItem('refresh') }),
@@ -37,7 +38,7 @@ const UserProfilePage = () => {
 
         const getUserProfile = async() => {
             try{
-                let response = await fetch('http://127.0.0.1:8000/profile/me', {
+                let response = await fetch(`${BASE_URL}/profile/me`, {
                         method: 'GET',
                         headers: {
                             'Authorization': `Bearer ${access_token}`
@@ -45,7 +46,7 @@ const UserProfilePage = () => {
 
                 if(response.status===401){
                     const newToken = await refreshToken();
-                    response = await fetch('http://127.0.0.1:8000/profile/me', {
+                    response = await fetch(`${BASE_URL}/profile/me`, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${newToken}`
