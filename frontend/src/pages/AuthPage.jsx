@@ -2,6 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import './AuthPage.css'
 
+const getErrorMessage = (data) => {
+    if (!data) return 'Something went wrong'
+    if (data.detail) return data.detail
+    const firstValue = Object.values(data)[0]
+    return Array.isArray(firstValue) ? firstValue[0] : String(firstValue)
+}
 
 const AuthPage = ({ setIsAuthenticated, onSuccess }) => {
     const AUTH_URL = import.meta.env.VITE_API_URL;

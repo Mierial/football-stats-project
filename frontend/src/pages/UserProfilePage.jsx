@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; 
 import Skeleton from "../components/Skeleton/Skeleton";
+
+const BASE_URL = import.meta.env.VITE_API_URL
 const UserProfilePage = () => {
-    const BASE_URL = import.meta.env.VITE_API_URL
     const [isLoading, setIsLoading] = useState(true)
     const [user, setUser] = useState(null)
     const navigate = useNavigate();

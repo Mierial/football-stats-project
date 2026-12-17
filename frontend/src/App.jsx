@@ -15,7 +15,6 @@ import Match from './components/Matches/Match'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
-  console.log('app')
     const [isDarkTheme, setDarkTheme] = useState(true)
     
     const toggleTheme = () => {

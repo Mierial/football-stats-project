@@ -44,10 +44,6 @@ const PlayerStats = ({teamId, teamStats}) => {
     if(isLoading){ 
         return <div className="player-stats__window"><Skeleton rows={8} height={56} /></div> 
     }
-    
-    const filteredStatsByGoals = [...playersStat].sort((a,b)=>b.goals-a.goals) 
-    const filteredStatsByAssists = [...playersStat].sort((a,b)=>b.assists-a.assists)
-
 
     const handleFilterStats = (field) => {
         if(field === activeFilter){

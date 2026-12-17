@@ -66,7 +66,7 @@ const TeamPage = () => {
           .then(data => setMatches(data))
           .catch(err => console.error(err))
           .finally(() => setIsLoading(false));
-      }, [tabId]);
+      }, [tabId, teamId]);
     if (isLoading) return <Skeleton rows={6} height={64} />
     if (!teamData) return <div>Не вдалося завантажити дані</div>
 

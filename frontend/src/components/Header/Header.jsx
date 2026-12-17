@@ -23,19 +23,19 @@ const Header = (props) => {
                                 type="button"
                                 className="header__auth-btn"
                                 onClick={() => setIsAuthOpen(true)}
-                                aria-label={Логін}
+                                aria-label={"Логін"}
                             >
                                 <LogInIcon className="header__auth-icon" size={16} aria-hidden="true" />
-                                <span className="header__auth-label">{Логін}</span>
+                                <span className="header__auth-label">Логін</span>
                             </button>
                         ) : (
                             <Link
                                 to="/profile/me"
                                 className="header__auth-btn header__auth-btn--ghost"
-                                aria-label={Профіль}
+                                aria-label={"Профіль"}
                             >
                                 <User className="header__auth-icon" size={16} aria-hidden="true" />
-                                <span className="header__auth-label">{Профіль}</span>
+                                <span className="header__auth-label">Профіль</span>
                             </Link>
                         )}
                         <Modal isOpen={isAuthOpen} onClose={closeAuth} label="Log in or sign up">
