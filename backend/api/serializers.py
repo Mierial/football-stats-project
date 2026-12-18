@@ -213,7 +213,7 @@ class TeamStatsSerializer(serializers.ModelSerializer):
 
 class TeamOverviewSerializer(serializers.ModelSerializer):
     recent_form = serializers.ReadOnlyField(source='get_recent_form')
-    next_match = MatchSerializer(source='get_next_match', read_only=True, null=True)
+    next_match = MatchSerializer(source='get_next_match', read_only=True)
     mini_standings = TeamStatsSerializer(source='get_mini_standings', many=True, read_only=True)
     main_league = serializers.ReadOnlyField(source='main_league.name', read_only=True)
     class Meta:
