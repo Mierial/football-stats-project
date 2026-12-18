@@ -47,17 +47,32 @@ const TeamOverview = ({ teamId }) => {
     }
   };
 
+  if (!data) {
+    return (
+      <div className="team-overview-wrapper">
+        <p className="overview-empty">Не вдалося завантажити огляд команди</p>
+      </div>
+    );
+  }
+
   const { next_match, recent_form, mini_standings, main_league } = data;
+  const leagueName = next_match?.tournament?.name || main_league;
 
   return (
     <div className="team-overview-wrapper">
       <div className="overview-container">
         
+        {!next_match ? (
+          <section className="overview-card">
+            <h3 className="card-title">Наступний матч</h3>
+            <p className="overview-empty">Найближчих матчів не заплановано</p>
+          </section>
+        ) : (
         <section className="overview-card next-match-card">
           <div className="next-match-bg"></div>
           
           <span className="league-badge">
-            {main_league} • Тур {next_match.matchday}
+            {leagueName ? `${leagueName} • ` : ''}Тур {next_match.matchday}
           </span>
           
           <div className="match-content">
@@ -84,6 +99,7 @@ const TeamOverview = ({ teamId }) => {
             </div>
           </div>
         </section>
+        )}
 
         <div className="grid-container">
           {/* 2. Блок "Форма команди" */}
@@ -93,6 +109,9 @@ const TeamOverview = ({ teamId }) => {
               <span className="card-subtitle">Останні 5</span>
             </h3>
             
+            {!recent_form?.length ? (
+              <p className="overview-empty">Команда ще не зіграла жодного матчу</p>
+            ) : (
             <div className="form-list">
               {recent_form.map((match, index) => (
                 <div key={index} className="form-item" tabIndex={0}>
@@ -110,11 +129,15 @@ const TeamOverview = ({ teamId }) => {
                 </div>
               ))}
             </div>
+            )}
           </section>
 
           {/* 3. Блок "Міні-таблиця" */}
           <section className="overview-card">
             <h3 className="card-title">Турнірна таблиця (Топ-3)</h3>
+            {!mini_standings?.length ? (
+              <p className="overview-empty">Для цієї команди немає турнірної таблиці</p>
+            ) : (
             <div className="table-wrapper">
               <table className="standings-table">
                 <thead>
@@ -151,6 +174,7 @@ const TeamOverview = ({ teamId }) => {
                 </tbody>
               </table>
             </div>
+            )}
           </section>
         </div>
       </div>
