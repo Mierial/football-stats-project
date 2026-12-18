@@ -684,6 +684,6 @@ def calculate_biggest_loss_and_win(matches, team_id):
             biggest_lost = match
 
     return {
-        'biggest_win_match': match_card(biggest_win, team_id),
-        'biggest_lost_match': match_card(biggest_lost, team_id),
+        'biggest_win_match': match_card(biggest_win, team_id) if biggest_win is not None else None,
+        'biggest_lost_match': match_card(biggest_lost, team_id) if biggest_lost is not None else None,
     }
