@@ -78,12 +78,24 @@
 
 
 /* Mobile */
-@media (max-width: 480px) {
+@media (max-width: 400px) {
   .date-switcher__current {
     font-size: 0.875rem;
   }
 
   .date-switcher__today {
     padding: 0 0.625rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .date-switcher__arrow,
+  .date-switcher__current,
+  .date-switcher__today {
+    height: 44px;
+  }
+
+  .date-switcher__arrow {
+    width: 44px;
   }
 }

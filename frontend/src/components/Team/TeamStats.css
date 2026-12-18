@@ -1,104 +1,203 @@
 .team-stats {
   --stats-positive: #22c55e;
   --stats-negative: #ef4444;
+  --stats-radius: 16px;
 
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 900px;
+  gap: 16px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 24px var(--padding-inline);
 }
 
-/* ---------- Section ---------- */
+/* ---------- Shared ---------- */
 
 .team-stats__section {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px;
+  padding: 20px;
   border: var(--border);
-  border-radius: 16px;
+  border-radius: var(--stats-radius);
   background-color: var(--background-color);
 }
 
 .team-stats__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--title-color);
 }
 
-/* ---------- Stat cards ---------- */
-
-.team-stats__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-}
-
-.team-stats__card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border: var(--border);
-  border-radius: 12px;
-  background-color: var(--main-content-bg);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.team-stats__card:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand-purple);
-}
-
 .team-stats__label {
-  font-size: 13px;
+  display: block;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
   color: var(--text-muted);
 }
 
-.team-stats__value {
-  font-size: 26px;
-  font-weight: 700;
+/* ---------- League switcher ---------- */
+
+.team-stats__leagues {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.team-stats__leagues::-webkit-scrollbar {
+  display: none;
+}
+
+.team-stats__league {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border: var(--border);
+  border-radius: 999px;
+  background-color: var(--background-color);
+  color: var(--main-text-color);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.team-stats__league:hover {
+  border-color: var(--brand-purple);
+  color: var(--title-color);
+}
+
+.team-stats__league--active {
+  border-color: var(--brand-purple);
+  background-color: color-mix(in srgb, var(--brand-purple) 16%, var(--background-color));
+  color: var(--title-color);
+}
+
+.team-stats__league:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+.team-stats__league-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* ---------- Hero: win rate ring + record ---------- */
+
+.team-stats__hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 32px;
+  padding: 24px 28px;
+  border: var(--border);
+  border-radius: var(--stats-radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand-purple) 14%, transparent) 0%, transparent 60%),
+    var(--background-color);
+}
+
+.team-stats__ring {
+  position: relative;
+  width: 132px;
+  height: 132px;
+}
+
+.team-stats__ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.team-stats__ring-track,
+.team-stats__ring-fill {
+  fill: none;
+  stroke-width: 10;
+}
+
+.team-stats__ring-track {
+  stroke: var(--button-color);
+}
+
+.team-stats__ring-fill {
+  stroke: var(--brand-purple);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.team-stats__ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.team-stats__ring-value {
+  font-size: 28px;
+  font-weight: 800;
   line-height: 1;
   color: var(--title-color);
   font-variant-numeric: tabular-nums;
 }
 
-.team-stats__card--accent .team-stats__value {
+.team-stats__ring-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.team-stats__hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.team-stats__hero-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.team-stats__hero-points,
+.team-stats__hero-value {
+  display: block;
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-stats__hero-points {
   color: var(--points-color);
 }
 
-.team-stats__value--positive {
-  color: var(--stats-positive);
-}
-
-.team-stats__value--negative {
-  color: var(--stats-negative);
-}
-
-/* ---------- W/D/L bar ---------- */
-
-.team-stats__results {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.team-stats__hero-value {
+  color: var(--title-color);
 }
 
 .team-stats__bar {
   display: flex;
+  gap: 3px;
   height: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-  background-color: var(--button-color);
 }
 
 .team-stats__segment {
-  transition: width 0.4s ease;
+  border-radius: 999px;
+  transition: width 0.5s ease;
 }
 
 .team-stats__segment--win,
@@ -113,7 +212,7 @@
 .team-stats__legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 8px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -121,55 +220,139 @@
   color: var(--main-text-color);
 }
 
-.team-stats__legend-item {
+.team-stats__legend li {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+.team-stats__legend strong {
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+
 .team-stats__dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
-/* ---------- Home / Away ---------- */
+/* ---------- Metrics ---------- */
 
-.team-stats__venues {
+.team-stats__metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
 }
 
-.team-stats__venue {
+.team-stats__metric {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
-  border: var(--border);
+  padding: 14px 16px;
+  border: 1px solid transparent;
   border-radius: 12px;
   background-color: var(--main-content-bg);
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.team-stats__venue-title {
-  margin: 0 0 4px;
-  font-size: 15px;
+.team-stats__metric:hover {
+  border-color: var(--login-btn-border);
+  transform: translateY(-2px);
+}
+
+.team-stats__metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-stats__metric-value--positive { color: var(--stats-positive); }
+.team-stats__metric-value--negative { color: var(--stats-negative); }
+
+/* ---------- Two columns: home/away + match patterns ---------- */
+
+.team-stats__columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+}
+
+.team-stats__compare-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.team-stats__compare-head span:last-child {
+  text-align: right;
+}
+
+.team-stats__compare-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 12px;
+}
+
+.team-stats__compare-value {
+  font-size: 16px;
   font-weight: 700;
   color: var(--title-color);
+  font-variant-numeric: tabular-nums;
 }
 
-.team-stats__venue-row {
+.team-stats__compare-row .team-stats__compare-value:last-child {
+  text-align: right;
+}
+
+.team-stats__compare-middle {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 14px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.team-stats__compare-label {
+  font-size: 13px;
+  text-align: center;
   color: var(--main-text-color);
 }
 
-.team-stats__venue-row strong {
-  font-size: 16px;
-  color: var(--title-color);
-  font-variant-numeric: tabular-nums;
+.team-stats__compare-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.team-stats__compare-track {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--button-color);
+}
+
+/* Home bar grows from the centre to the left */
+.team-stats__compare-track--home {
+  justify-content: flex-end;
+}
+
+.team-stats__compare-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--brand-purple);
+  transition: width 0.5s ease;
+}
+
+.team-stats__compare-fill--away {
+  background-color: var(--active-color);
 }
 
 /* ---------- Percent rows ---------- */
@@ -177,23 +360,31 @@
 .team-stats__percent {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .team-stats__percent-head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   font-size: 14px;
-  font-weight: 600;
   color: var(--main-text-color);
 }
 
 .team-stats__percent-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--title-color);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .team-stats__percent-count {
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -210,8 +401,8 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background-color: var(--brand-purple);
-  transition: width 0.4s ease;
+  background: linear-gradient(90deg, var(--brand-purple), color-mix(in srgb, var(--brand-purple) 60%, var(--title-color)));
+  transition: width 0.5s ease;
 }
 
 /* ---------- Season records ---------- */
@@ -225,23 +416,19 @@
 .team-stats__record {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   padding: 16px;
-  border: var(--border);
-  border-left-width: 4px;
+  border: 1px solid transparent;
   border-radius: 12px;
   background-color: var(--main-content-bg);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
-
-.team-stats__record--win { border-left-color: var(--stats-positive); }
-.team-stats__record--loss { border-left-color: var(--stats-negative); }
 
 a.team-stats__record:hover {
   transform: translateY(-2px);
-  background-color: var(--button-color);
+  border-color: var(--login-btn-border);
 }
 
 a.team-stats__record:focus-visible {
@@ -258,35 +445,54 @@ a.team-stats__record:focus-visible {
 
 .team-stats__record-logo {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   filter: var(--team-logo-shadow);
 }
 
-.team-stats__record-name {
+.team-stats__record-info {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-  color: var(--title-color);
 }
 
-.team-stats__record-score {
-  font-size: 24px;
-  font-weight: 700;
+.team-stats__record-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--title-color);
-  font-variant-numeric: tabular-nums;
 }
 
 .team-stats__record-meta {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
-.team-stats__record--empty .team-stats__record-score {
+.team-stats__record-score {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-stats__record--win .team-stats__record-score {
+  background-color: color-mix(in srgb, var(--stats-positive) 16%, transparent);
+  color: var(--stats-positive);
+}
+
+.team-stats__record--loss .team-stats__record-score {
+  background-color: color-mix(in srgb, var(--stats-negative) 16%, transparent);
+  color: var(--stats-negative);
+}
+
+.team-stats__record-empty {
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -294,7 +500,10 @@ a.team-stats__record:focus-visible {
 
 .team-stats__message {
   display: block;
-  padding: 32px 16px;
+  padding: 40px 16px;
+  border: var(--border);
+  border-radius: var(--stats-radius);
+  background-color: var(--background-color);
   text-align: center;
   color: var(--text-muted);
 }
@@ -303,47 +512,84 @@ a.team-stats__record:focus-visible {
   color: var(--active-color);
 }
 
+/* ---------- Tablet ---------- */
+
+@media (max-width: 900px) {
+  .team-stats__columns {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Mobile ---------- */
 
 @media (max-width: 600px) {
+  .team-stats__league {
+    height: 44px;
+  }
+
   .team-stats {
-    gap: 14px;
+    gap: 12px;
     padding: 16px var(--padding-inline);
   }
 
   .team-stats__section {
     padding: 16px;
-    border-radius: 12px;
   }
 
-  .team-stats__grid {
+  .team-stats__hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 20px;
+    padding: 20px 16px;
+  }
+
+  .team-stats__hero-body {
+    width: 100%;
+  }
+
+  .team-stats__hero-numbers {
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .team-stats__hero-points,
+  .team-stats__hero-value {
+    font-size: 24px;
+  }
+
+  .team-stats__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .team-stats__card {
-    padding: 12px;
+  .team-stats__metric-value {
+    font-size: 20px;
   }
 
   .team-stats__label {
-    font-size: 11px;
+    font-size: 12px;
   }
 
-  .team-stats__value {
-    font-size: 21px;
-  }
-
-  .team-stats__venues,
   .team-stats__records {
     grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .team-stats__card,
+  .team-stats__league,
+  .team-stats__ring-fill,
   .team-stats__segment,
+  .team-stats__metric,
+  .team-stats__compare-fill,
   .team-stats__fill,
   .team-stats__record {
     transition: none;
+  }
+}
+
+@media (hover: none) {
+  .team-stats__metric:hover,
+  a.team-stats__record:hover {
+    transform: none;
   }
 }

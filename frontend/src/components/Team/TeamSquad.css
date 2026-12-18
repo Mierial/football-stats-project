@@ -168,3 +168,9 @@
     font-size: 0.95rem;
   }
 }
+
+@media (hover: none) {
+  .player-card:hover {
+    transform: none;
+  }
+}

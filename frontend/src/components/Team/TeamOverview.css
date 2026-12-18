@@ -4,6 +4,7 @@
   font-family: system-ui, -apple-system, sans-serif;
   padding: 24px var(--padding-inline);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .overview-container {
@@ -334,6 +335,18 @@
 
 /* Mobile */
 @media (max-width: 600px) {
+  /* Edge tooltips stay inside the screen */
+  .form-item:first-child .form-tooltip {
+    left: 0;
+    transform: none;
+  }
+
+  .form-item:last-child .form-tooltip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
   .team-overview-wrapper {
     padding: 16px var(--padding-inline);
   }
@@ -388,5 +401,36 @@
   .standings-table th,
   .standings-table td {
     padding: 10px 8px;
+  }
+}
+
+/* Form tooltip opens on tap / keyboard focus, not only on mouse hover */
+.form-item:focus {
+  outline: none;
+}
+
+.form-item:focus-visible .form-circle {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+.form-item:focus .form-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .form-item:hover .form-circle {
+    transform: none;
+  }
+
+  .form-item:hover .form-tooltip {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .form-item:focus .form-tooltip {
+    opacity: 1;
+    visibility: visible;
   }
 }

@@ -1,6 +1,6 @@
 import { useState, memo, useCallback } from 'react';
 import './header.css'
-import { Sun, Moon, User, LogInIcon } from 'lucide-react';
+import { Sun, Moon, User, LogInIcon, Menu, X } from 'lucide-react';
 import { Modal } from '../Auth/Modal'
 import AuthPage from '../../pages/AuthPage';
 import { Link } from 'react-router-dom';
@@ -27,13 +27,27 @@ const Header = (props) => {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('access')))
     const closeAuth = useCallback(() => setIsAuthOpen(false), []);
-    const { toggleTheme, isDarkTheme } = props
+    const { toggleTheme, isDarkTheme, isMenuOpen, toggleMenu } = props
 
     const themeLabel = isDarkTheme ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'
 
     return (
         <header className="header">
             <div className="header__container">
+                <div className="header__start">
+                    <button
+                        type="button"
+                        className="header__icon-btn header__menu-btn"
+                        onClick={toggleMenu}
+                        aria-label={isMenuOpen ? 'Закрити меню' : 'Відкрити меню'}
+                        aria-expanded={isMenuOpen}
+                        aria-controls="side-panel"
+                    >
+                        {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+                    </button>
+                    <Link to="/" className="header__brand">SportUA</Link>
+                </div>
+
                 <div className="header__actions">
                     <button
                         type="button"

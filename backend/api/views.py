@@ -276,8 +276,14 @@ class TeamStatisticAPIView(APIView):
             raise ValidationError({'tournament_code': 'This parameter is necessary'})
         
         tournament = get_object_or_404(Tournament, code=tournament_code)
-        stats_data = get_team_stats(
+        stats = get_team_stats(
             team_id=team.id, 
             tournament_code=tournament.code
         )
+        team_tournaments = Tournament.objects.filter(groups__team_stats__team=team).distinct()
+
+        stats_data = {
+            "stats": stats,
+            'team_leagues': TournamentSerializer(team_tournaments, many=True).data
+        }
         return Response(stats_data)

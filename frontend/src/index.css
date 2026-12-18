@@ -13,6 +13,7 @@ select {
 }
 
 :root {
+  --header-height: 64px;
   --padding-inline: 1.5em;
   --background-color: #111827;
   --main-content-bg: #0b0f19;
@@ -88,7 +89,6 @@ p { display: inline; }
     grid-template-columns: 1fr;
     grid-template-areas:
       'header'
-      'side-panel'
       'main-content';
   }
 
@@ -99,6 +99,7 @@ p { display: inline; }
 
 @media (max-width: 600px) {
   :root {
+    --header-height: 56px;
     --padding-inline: 1em;
   }
 }
@@ -116,4 +117,18 @@ p { display: inline; }
 
 .in-progress__text {
   color: var(--text-muted);
+}
+
+/* Mobile browsers: viewport height without the jumping address bar */
+.app-grid {
+  min-height: 100dvh;
+}
+
+img {
+  max-width: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }

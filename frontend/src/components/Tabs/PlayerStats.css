@@ -157,7 +157,15 @@
   }
 
   .filter-options__button {
-    padding: 4px 6px;
-    font-size: 11px;
+    min-height: 36px;
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+
+@media (hover: none) {
+  .player_stats__item:hover {
+    transform: none;
+    box-shadow: none;
   }
 }

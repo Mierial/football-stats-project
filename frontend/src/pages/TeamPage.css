@@ -45,22 +45,54 @@
 }
 
 
-/* Mobile */
-@media (max-width: 600px) {
+/* Mobile: tabs scroll horizontally, active tab is always underlined */
+@media (max-width: 900px) {
   .team-page__navigation {
     justify-content: flex-start;
-    gap: 16px;
-    padding-inline: 12px;
+    gap: 24px;
+    padding-inline: var(--padding-inline);
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .team-page__navigation::-webkit-scrollbar {
+    display: none;
   }
 
   .navigation__button {
     flex-shrink: 0;
-    font-size: 0.95rem;
+    min-height: 44px;
     white-space: nowrap;
   }
 
   .navigation__button--active {
     transform: none;
+  }
+
+  .navigation__button--active::after {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .team-page__navigation {
+    height: 52px;
+    gap: 20px;
+  }
+
+  .navigation__button {
+    font-size: 0.95rem;
+  }
+}
+
+/* Touch screens: no "stuck" hover underline after a tap */
+@media (hover: none) {
+  .navigation__button:hover::after {
+    width: 0;
+  }
+
+  .navigation__button--active::after,
+  .navigation__button--active:hover::after {
+    width: 100%;
   }
 }

@@ -256,7 +256,7 @@
   }
 
   .tournament-stats__label {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .tournament-stats__value {
@@ -271,5 +271,11 @@
 
   .tournament-stats__column-track {
     height: 110px;
+  }
+}
+
+@media (hover: none) {
+  .tournament-stats__card:hover {
+    transform: none;
   }
 }

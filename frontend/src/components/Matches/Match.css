@@ -172,6 +172,11 @@
 
 /* Mobile */
 @media (max-width: 600px) {
+  .matchday-navigation__btn {
+    width: 44px;
+    height: 44px;
+  }
+
   .match-row {
     padding: 10px 12px;
   }

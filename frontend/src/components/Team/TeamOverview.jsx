@@ -95,7 +95,7 @@ const TeamOverview = ({ teamId }) => {
             
             <div className="form-list">
               {recent_form.map((match, index) => (
-                <div key={index} className="form-item">
+                <div key={index} className="form-item" tabIndex={0}>
                   <div className={`form-circle ${getFormClass(match.result)}`}>
                     {match.result}
                   </div>

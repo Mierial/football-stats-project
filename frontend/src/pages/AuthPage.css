@@ -166,3 +166,18 @@
   outline: 2px solid var(--brand-purple);
   outline-offset: 2px;
 }
+
+@media (max-width: 600px) {
+  /* 16px+ stops iOS from zooming into the field on focus */
+  .auth__input {
+    font-size: 1rem;
+  }
+
+  .auth__tab {
+    min-height: 44px;
+  }
+
+  .auth__submit {
+    min-height: 48px;
+  }
+}

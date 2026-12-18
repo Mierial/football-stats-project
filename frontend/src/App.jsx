@@ -21,10 +21,20 @@ function App() {
       setDarkTheme(!isDarkTheme);
     };
 
+    const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+    const toggleMenu = () => {
+      setIsMenuOpen(prev => !prev);
+    };
+
+    const closeMenu = () => {
+      setIsMenuOpen(false);
+    };
+
   return (
       <div className="app-grid" data-theme={isDarkTheme ? 'dark' : 'light'}>
-        <Header  toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} />
-        <SidePanel />
+        <Header toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} isMenuOpen={isMenuOpen} toggleMenu={toggleMenu} />
+        <SidePanel isOpen={isMenuOpen} onClose={closeMenu} />
         <div className="main-content">
           <Routes>
             <Route path='/tournament/:leagueCode' element={<TournamentPage/>}></Route>

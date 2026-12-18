@@ -293,11 +293,12 @@
   color: var(--live, #ef4444);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .fixture { grid-template-columns: 64px 1fr; padding-right: 12px; }
   .fixture__teams { padding-left: 12px; }
   .fixture__name { font-size: 14px; }
   .fixtures__tabs { gap: 18px; }
   .rounds__label { display: none; }
-  .rounds__item, .rounds__arrow { width: 36px; height: 36px; }
+  .rounds__item, .rounds__arrow { width: 40px; height: 44px; }
+  .fixtures__tab { padding: 12px 0 14px; }
 }

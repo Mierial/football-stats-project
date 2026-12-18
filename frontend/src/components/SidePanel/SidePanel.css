@@ -58,38 +58,72 @@
   transform: translateX(8px);
 }
 
-/* Mobile: horizontal scrollable menu */
+/* The dark backdrop exists only for the mobile menu */
+.side-panel__overlay {
+  display: none;
+}
+
+/* Mobile: side panel becomes a drawer that slides out under the header */
 @media (max-width: 900px) {
   .side-panel {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 16px;
-    border-right: none;
-    border-bottom: var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    z-index: 30;
+    width: min(300px, 85vw);
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    padding: 16px 20px 24px;
+    overflow-y: auto;
+    border-right: var(--border);
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.3);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s ease;
   }
 
+  .side-panel--open {
+    transform: none;
+    visibility: visible;
+  }
+
+  /* The logo is already shown in the header next to the burger */
   .side-panel__title {
-    flex-shrink: 0;
-    margin-bottom: 0;
-    font-size: 1.2rem;
+    display: none;
   }
 
   .side-panel__navigation {
-    flex-direction: row;
-    gap: 1em;
+    gap: 2px;
   }
 
   .side-panel__btn {
-    width: auto;
-    font-size: 1rem;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    border-radius: 8px;
   }
 
   .side-panel__btn:hover,
   .side-panel__btn.active {
     transform: none;
+  }
+
+  .side-panel__btn.active {
+    background-color: var(--button-color);
+  }
+
+  .side-panel__overlay {
+    display: block;
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 25;
+    background-color: rgba(3, 7, 18, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-panel {
+    transition: none;
   }
 }

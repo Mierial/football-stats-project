@@ -125,6 +125,15 @@
 
 /* Mobile */
 @media (max-width: 600px) {
+  .league-list__toggle-all {
+    margin-bottom: 0;
+    padding: 12px 0;
+  }
+
+  .league-group__header {
+    min-height: 52px;
+  }
+
   .league-list__toolbar {
     flex-wrap: wrap;
   }

@@ -9,10 +9,24 @@
   align-items: center;
   justify-content: flex-end;
   width: 100%;
-  height: 64px;
+  height: var(--header-height);
   padding-inline: 2rem;
   background-color: var(--background-color);
   border-bottom: var(--border);
+}
+
+/* Burger and logo: visible only when the side panel is hidden (≤900px) */
+.header__start {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header__brand {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--title-color);
+  text-decoration: none;
 }
 
 .header__actions {
@@ -110,9 +124,17 @@
 }
 
 /* Mobile */
-@media (max-width: 640px) {
+@media (max-width: 600px) {
+  .header__icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .header__auth-btn {
+    --auth-btn-height: 44px;
+  }
+
   .header__container {
-    height: 56px;
     padding-inline: 1rem;
   }
 
@@ -130,5 +152,15 @@
   .header__icon-btn,
   .header__auth-btn {
     transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .header__container {
+    justify-content: space-between;
+  }
+
+  .header__start {
+    display: flex;
   }
 }
