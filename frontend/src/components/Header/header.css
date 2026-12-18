@@ -1,52 +1,61 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
 .header__container {
-  width: 100%;
-  height: 70px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-inline: 3em;
-  padding-block: 1em;
-  background: var(--background-color);
+  justify-content: flex-end;
+  width: 100%;
+  height: 64px;
+  padding-inline: 2rem;
+  background-color: var(--background-color);
   border-bottom: var(--border);
 }
 
-.header__theme-toggle {
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Square icon buttons: theme toggle and GitHub */
+.header__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: none;
-  border: none;
-  cursor: pointer;
   color: var(--main-text-color);
-  font-size: 1.2rem;
-}
-
-.header__group--actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  max-width: max-content;
-  padding-inline: var(--padding-inline);
-}
-
-.header__items--text {
-  display: flex;
-  align-items: center;
-  padding-inline: var(--padding-inline);
-  border-right: 2px solid var(--border-color);
-  gap: 2em;
-}
-
-.header__group--items {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.header__bracket {
   text-decoration: none;
-  color: var(--text-muted);
-  align-self: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
+.header__icon-btn:hover {
+  background-color: var(--button-color);
+  border-color: var(--login-btn-border);
+  color: var(--title-color);
+}
 
+.header__icon-btn:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+.header__divider {
+  width: 1px;
+  height: 24px;
+  margin-inline: 0.5rem;
+  background-color: var(--border-color);
+}
+
+/* Login / profile button */
 .header__auth-btn {
   --auth-btn-bg: var(--brand-btn-bg);
   --auth-btn-bg-hover: var(--brand-btn-bg-hover);
@@ -100,7 +109,13 @@
   --auth-btn-border: var(--login-btn-border);
 }
 
+/* Mobile */
 @media (max-width: 640px) {
+  .header__container {
+    height: 56px;
+    padding-inline: 1rem;
+  }
+
   .header__auth-btn {
     --auth-btn-padding-x: 0;
     width: var(--auth-btn-height);
@@ -112,52 +127,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .header__icon-btn,
   .header__auth-btn {
     transition: none;
-  }
-}
-
-.header__github {
-  color: var(--brand-purple);
-  transition: 0.3s color ease;
-  font-size: 1.3rem;
-  text-decoration: none;
-}
-
-.header__github:hover {
-  color: var(--active-color);
-}
-
-.header__input {
-  border: 1px solid var(--border-color);
-  background-color: var(--button-color);
-  color: var(--input-text-color);
-  width: 100%;
-  max-width: 540px;
-  height: 4ch;
-  border-radius: 6px;
-  outline: none;
-  padding: 5px 15px;
-}
-
-.header__input::placeholder {
-  color: var(--text-muted);
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-  .header__container {
-    gap: 0.75em;
-    padding-inline: 1em;
-  }
-
-  .header__label {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .header__group--actions {
-    gap: 0.5rem;
-    padding-inline: 0.5em;
   }
 }
