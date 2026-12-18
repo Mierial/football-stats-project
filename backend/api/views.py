@@ -3,7 +3,6 @@ from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
-from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats
 from .serializers import (MatchSerializer, 
                           TournamentSerializer, 
                           GroupSerializer, 
@@ -16,14 +15,16 @@ from .serializers import (MatchSerializer,
                           HomePageSerializer, 
                           CompactTeamStandingsSerializer, 
                           UserSerializer, 
-                          LeagueMatchesSerializer
+                          LeagueMatchesSerializer,
+                          MatchResultVoteSerializerVote
                           )
 from .services import (
     get_tournament_stats, 
     standings_cache_key, 
     home_page_cache_key, 
     is_valid_date, 
-    get_team_stats
+    get_team_stats,
+    calculate_votes_count,
 )
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.filters import OrderingFilter
@@ -38,7 +39,7 @@ from django.core.cache import cache
 
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.decorators import api_view, permission_classes
 
 @api_view(["POST"])
@@ -77,20 +78,22 @@ class MatchViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = 'date'
     def get_queryset(self):
         return Match.objects.select_related('home_team', 'away_team', 'tournament').order_by('-date')
-
-    def retrieve(self):
-        match_id = self.kwargs.get('external_id')
-        match_obj = self.get_queryset.filter(external_id=match_id).first()
-        if not match_obj and match_id:
-            lock_key = f"sync_match_info{match_id}"
+    @method_decorator(cache_page(60*5))
+    def retrieve(self, request, *args, **kwargs):
+        external_id = self.kwargs.get('external_id')
+        if not external_id:
+            return Response({"detail": 'Team id is required'}, status=status.HTTP_400_BAD_REQUEST)
+        match_obj = self.get_queryset().filter(external_id=external_id).first()
+        if not match_obj:
+            lock_key = f"sync_match_info{external_id}"
             if cache.add(lock_key, True, timeout=60):
-                sync_match_info_task.delay(match_id)
+                sync_match_info_task.delay(external_id)
         if match_obj:
             serializer = MatchSerializer(match_obj)
             return Response(serializer.data)
 
         return Response(
-                {"status": "pending", "message": "Дані матчу завантажуються"},
+            {"status": "pending", "message": "Дані матчу завантажуються"},
                 status=status.HTTP_202_ACCEPTED
             )
 

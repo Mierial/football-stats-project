@@ -177,6 +177,7 @@ const TeamStats = ({ teamId, tournamentCode }) => {
     const requestKey = `${teamId}-${activeCode}`
 
     useEffect(() => {
+        if (!activeCode) return
         let isActive = true
         getTeamStats(teamId, activeCode)
             .then(data => {
@@ -195,6 +196,9 @@ const TeamStats = ({ teamId, tournamentCode }) => {
     const changeLeague = (code) => setSelection({ teamId, code })
 
     const renderContent = () => {
+        if (!activeCode) {
+            return <p className="team-stats__message">Для цієї команди немає статистики турніру</p>
+        }
         if (isLoading) return <Skeleton rows={5} height={72} />
         if (result.error) return <p className="team-stats__message team-stats__message--error">{result.error}</p>
 

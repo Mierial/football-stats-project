@@ -1,0 +1,239 @@
+.match-page {
+  --match-live: #ef4444;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px var(--padding-inline);
+}
+
+.match-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: var(--border);
+  border-radius: 16px;
+  background-color: var(--background-color);
+}
+
+/* ---------- Tournament and matchday ---------- */
+
+.match-page__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--main-text-color);
+}
+
+.match-page__tournament {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--title-color);
+  text-decoration: none;
+}
+
+.match-page__tournament:hover {
+  color: var(--brand-purple);
+}
+
+.match-page__tournament:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+.match-page__tournament-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.match-page__matchday {
+  color: var(--text-muted);
+}
+
+/* ---------- Scoreboard ---------- */
+
+.match-page__scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.match-page__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--title-color);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.match-page__team:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .match-page__team:hover {
+    background-color: var(--button-color);
+  }
+}
+
+.match-page__team-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: var(--team-logo-shadow);
+}
+
+.match-page__team-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-page__team--loser .match-page__team-name {
+  color: var(--text-muted);
+}
+
+.match-page__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-page__score,
+.match-page__time {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--title-color);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.match-page__time {
+  font-size: 36px;
+}
+
+.match-page__score-divider {
+  margin-inline: 8px;
+  color: var(--text-muted);
+}
+
+.match-page__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--button-color);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--main-text-color);
+}
+
+.match-page__status--live {
+  background-color: color-mix(in srgb, var(--match-live) 16%, transparent);
+  color: var(--match-live);
+}
+
+.match-page__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--match-live);
+}
+
+.match-page__date {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.match-page__date::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---------- Placeholder block ---------- */
+
+.match-page__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--title-color);
+}
+
+.match-page__text {
+  display: block;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.match-page__card--soon {
+  gap: 8px;
+}
+
+.match-page__message {
+  display: block;
+  padding: 40px var(--padding-inline);
+  text-align: center;
+  color: var(--active-color);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
+  .match-page {
+    padding: 16px var(--padding-inline);
+  }
+
+  .match-page__card {
+    padding: 16px;
+  }
+
+  .match-page__scoreboard {
+    gap: 8px;
+  }
+
+  .match-page__team-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .match-page__team-name {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .match-page__score {
+    font-size: 34px;
+  }
+
+  .match-page__time {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-page__team {
+    transition: none;
+  }
+}

@@ -16,6 +16,9 @@ const StandingsTable = ({tournamentCode}) => {
       .finally(()=>setIsLoading(false))
     }
   }, [tournamentCode])
+  if (!tournamentCode) {
+    return <p className="fixtures__empty">Для цієї команди немає турнірної таблиці</p>
+  }
   if(isLoading) return <div className="main-content__table"><Skeleton rows={10} height={40} /></div>
   return ( 
     <div className="main-content__table">

@@ -11,7 +11,7 @@ import UserProfilePage from './pages/UserProfilePage'
 import NewsPage from './pages/NewsPage'
 import TeamsPage from './pages/TeamsPage'
 import StatsPage from './pages/StatsPage'
-import Match from './components/Matches/Match'
+import MatchPage from './pages/MatchPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
@@ -41,7 +41,7 @@ function App() {
             <Route path='team/:teamId' element={<TeamPage />}></Route>
             <Route path='/' element={<HomePage />}></Route>
             <Route path='/profile/me' element={<UserProfilePage/>}></Route>
-            <Route path='/matches/:matchId' element={<Match/>}></Route>
+            <Route path='/matches/:matchId' element={<MatchPage />}></Route>
             <Route path='/news' element={<NewsPage />}></Route>
             <Route path='/teams' element={<TeamsPage />}></Route>
             <Route path='/stats' element={<StatsPage />}></Route>

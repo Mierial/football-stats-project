@@ -80,7 +80,7 @@ const TeamPage = () => {
         tabs={TEAM_TABS} 
         tabId={tabId} 
         changeTab={setTabId}/>
-        {!SelectedComponent ? <div>Компонент для вкладки ще у розробці...</div> : <SelectedComponent teamId={teamId} squad={teamData.squad} tournamentCode={teamData.main_league.code} matches={matches} />}
+        {!SelectedComponent ? <div>Компонент для вкладки ще у розробці...</div> : <SelectedComponent teamId={teamId} squad={teamData.squad} tournamentCode={teamData.main_league?.code} matches={matches} />}
         
         </div>
     )

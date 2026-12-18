@@ -2,7 +2,7 @@ from django.db.models.functions import Round
 import requests
 from django.utils.dateparse import parse_date
 from django.conf import settings
-from api.models import Team, Country, Tournament, Player, MatchEvent,PlayerStats, Match, Group, TeamStats
+from api.models import Team, Country, Tournament, Player, MatchEvent,PlayerStats, Match, Group, TeamStats, MatchResultVote
 from django.db import transaction
 from api.integrations.api_client import FootballApiClient
 from django.db import transaction
@@ -193,12 +193,16 @@ def sync_team_by_id(team_id: int):
         coach_name = ''
         coach_data = data.get('coach', '')
         if coach_data:
-            coach_name = coach_data.get('name') if coach_data.get('name') else f"{coach_data.get('firstName')} {coach_data.get('lastName')}"
+            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}" if coach_data.get('firstName') else None
 
         country_obj = Country.objects.filter(name=area_data.get('name')).first()
-        tournament_ids = [t.get('id') for t in data.get('runningCompetitions', []) if t.get('type')=='LEAGUE' and 'id' in t]
-        if tournament_ids:
-            main_competition_obj = Tournament.objects.filter(external_id__in=tournament_ids).first()
+        tournament_ids = [t.get('id') for t in data.get('runningCompetitions', []) if t.get('type') == 'LEAGUE']
+        other_tour_ids = [t.get('id') for t in data.get('runningCompetitions', []) if t.get('type') != 'LEAGUE']
+
+        main_competition_obj = (
+            Tournament.objects.filter(external_id__in=tournament_ids).first()
+            or Tournament.objects.filter(external_id__in=other_tour_ids).first()
+        )   
 
         team_obj, _ = Team.objects.update_or_create(
             external_id=team_id,
@@ -654,7 +658,7 @@ def match_card(match, team_id):
     is_home = match.home_team_id == team_id
     opponent = match.away_team if is_home else match.home_team
     return {
-        'match_id': match.id,
+        'match_id': match.external_id,
         'date': match.date,
         'is_home': is_home,
         'opponent': {
@@ -686,4 +690,29 @@ def calculate_biggest_loss_and_win(matches, team_id):
     return {
         'biggest_win_match': match_card(biggest_win, team_id) if biggest_win is not None else None,
         'biggest_lost_match': match_card(biggest_lost, team_id) if biggest_lost is not None else None,
+    }
+
+def calculate_votes_count(match):
+    votes_info = MatchResultVote.objects.filter(match=match).aggregate(
+        total=Count('id'),
+        home_win=Count('id', filter=Q(choice='1')),
+        draw=Count('id', filter=Q(choice='X')),
+        away_win=Count('id', filter=Q(choice='2')),
+    )
+
+    total = votes_info['total']
+
+    if total == 0:
+        return {
+            **votes_info,
+            'home_win_percent': 0,
+            'draw_percent': 0,
+            'away_win_percent': 0,
+        }
+
+    return {
+        **votes_info,
+        'home_win_percent': round((votes_info['home_win'] / total) * 100),
+        'draw_percent': round((votes_info['draw'] / total) * 100),
+        'away_win_percent': round((votes_info['away_win'] / total) * 100),
     }
