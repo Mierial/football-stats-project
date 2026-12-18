@@ -89,13 +89,12 @@ def sync_all_countries():
         for area in areas_data
     ]
 
-    # 3. Використовуємо bulk_create з update_conflicts
     if countries_to_save:
         Country.objects.bulk_create(
             countries_to_save,
             update_conflicts=True,
-            unique_fields=['external_id'],  # Поле ОБОВ'ЯЗКОВО має бути unique=True в models.py
-            update_fields=['name', 'flag']  # Оновлюємо назву і прапор, якщо країна вже існує
+            unique_fields=['external_id'], 
+            update_fields=['name', 'flag']  
         )
 
     return len(countries_to_save)
@@ -162,7 +161,8 @@ def create_players_list(players_list: list, team_obj: Team) -> list[Player]:
     existing_countries = {c.name: c for c in Country.objects.filter(name__in=nationality_ids)}
     players_to_upsert = []
     for player in players_list:
-        player_country = existing_countries[player.get('nationality')] if player.get('nationality') else None
+        player_nationality = player.get('nationality')
+        player_country = existing_countries.get(player_nationality)
         raw_name = player.get('name', '').strip()
         name_parts = raw_name.split()
         first_name = name_parts[0] if name_parts else ''
