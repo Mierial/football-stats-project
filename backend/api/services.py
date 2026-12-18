@@ -16,6 +16,8 @@ leagues = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
 def home_page_cache_key(date):
     return f"home:{date}"
 
+def standings_cache_key(league_code: str) -> str:
+    return f"standings:{league_code}"
 
 def is_valid_date(value) -> bool:
     if value is None:
@@ -558,7 +560,7 @@ def get_recent_form_for_teams(team_ids: list[int]):
     return teams_form_dict
 
 def get_tournament_stats(tournament):
-    matches = Match.objects.filter(tournament=tournament, status = 'FINISHED')
+    matches = Match.objects.filter(tournament=tournament, status = 'FINISHED').select_related('home_team', 'away_team')
 
     overall = matches.aggregate(
         matches=Count('id'),
@@ -594,5 +596,94 @@ def get_tournament_stats(tournament):
         'goals_by_matchday': list(goals_by_matchday),
     }
 
-def standings_cache_key(league_code: str) -> str:
-    return f"standings:{league_code}"
+def get_team_stats(team_id, tournament_code):
+    matches = Match.objects.filter(Q(home_team_id=team_id)| Q(away_team_id=team_id), status='FINISHED', tournament__code=tournament_code)
+    teamStats = TeamStats.objects.filter(team_id=team_id, group__tournament__code=tournament_code).first()
+
+    if not teamStats or matches is None or teamStats.games_played == 0:
+        return None
+
+    count_of_matches = teamStats.games_played
+    win_rate = round((teamStats.wins / count_of_matches) *100, 2)
+    points_per_match = round(teamStats.points / count_of_matches, 2)
+    goals_for = teamStats.goals_for
+    goals_against = teamStats.goals_against
+
+    agr_stats = matches.annotate(
+        total_goals=F('home_goals') + F('away_goals')
+    ).aggregate(
+        games_played = Count('id'),
+        home_wins = Count('id', filter=Q(home_goals__gt=F('away_goals'), home_team_id=team_id)),
+        home_draws = Count('id', filter=Q(home_goals=F('away_goals'), home_team_id=team_id)),
+        home_losses = Count('id', filter=Q(home_goals__lt=F('away_goals'), home_team_id=team_id)),
+        away_wins = Count('id', filter=Q(home_goals__lt=F('away_goals'), away_team_id=team_id)),
+        away_draws = Count('id', filter=Q(home_goals=F('away_goals'), away_team_id=team_id)),
+        away_losses = Count('id', filter=Q(home_goals__gt=F('away_goals'), away_team_id=team_id)),
+        home_goals_for = Sum(F('home_goals'), filter=Q(home_team_id=team_id), default=0),
+        home_goals_against = Sum(F('away_goals'), filter=Q(home_team_id=team_id), default=0),
+        away_goals_for = Sum(F('away_goals'), filter=Q(away_team_id=team_id), default=0),
+        away_goals_against = Sum(F('home_goals'), filter=Q(away_team_id=team_id), default=0),
+        clean_sheet_matches_count = Count('id', filter=Q(away_goals=0, home_team_id=team_id)) + Count('id', filter=Q(home_goals=0), away_team_id=team_id),
+        failed_to_score=Count('id', filter=Q(home_team_id=team_id, home_goals=0) | Q(away_team=team_id, away_goals=0)),
+        both_team_scored = Count('id', filter=Q(home_goals__gt=0, away_goals__gt=0)),
+        over_2_5_count = Count('id', filter=Q(total_goals__gt=2)),
+    )
+
+    stats = {
+        'wins': teamStats.wins,
+        'draws': teamStats.draws,
+        'losses': teamStats.losses,
+        'win_rate': win_rate,
+        'points': teamStats.points,
+        'points_per_match': points_per_match,
+        'goals_for': goals_for,
+        'goals_against': goals_against,
+        'goal_difference': teamStats.goal_difference,
+        'avg_goals_scored_per_match': round(goals_for / count_of_matches, 2),
+        'avg_goals_missed_per_match': round(goals_against / count_of_matches, 2),
+        'both_team_scored_percent': round(agr_stats['both_team_scored'] / count_of_matches, 2) * 100,
+        'over_2_5_percent': round(agr_stats['over_2_5_count'] / count_of_matches, 2) *100
+    }
+    return {
+        **stats, 
+        **agr_stats,
+        **calculate_biggest_loss_and_win(matches, team_id),
+    }
+
+def match_card(match, team_id):
+    is_home = match.home_team_id == team_id
+    opponent = match.away_team if is_home else match.home_team
+    return {
+        'match_id': match.id,
+        'date': match.date,
+        'is_home': is_home,
+        'opponent': {
+            'id': opponent.id,
+            'name': opponent.name,
+            'logo': opponent.image,
+        },
+        'goals_for': match.home_goals if is_home else match.away_goals,
+        'goals_against': match.away_goals if is_home else match.home_goals,
+    }
+
+def calculate_biggest_loss_and_win(matches, team_id):
+    best_diff = 0
+    worst_diff = 0
+    biggest_win = None
+    biggest_lost = None
+    for match in matches:
+        if match.home_team_id == team_id:
+            current_diff = match.home_goals - match.away_goals
+        else:
+            current_diff = match.away_goals - match.home_goals
+        if current_diff > best_diff:
+            best_diff = current_diff
+            biggest_win = match
+        elif current_diff < worst_diff:
+            worst_diff = current_diff
+            biggest_lost = match
+
+    return {
+        'biggest_win_match': match_card(biggest_win, team_id),
+        'biggest_lost_match': match_card(biggest_lost, team_id),
+    }

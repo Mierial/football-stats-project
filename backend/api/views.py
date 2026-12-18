@@ -1,10 +1,30 @@
 from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
 from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats
-from .serializers import MatchSerializer, TournamentSerializer, GroupSerializer, TeamBaseSerializer, TeamStatsSerializer, PlayerSerializer, PlayerStatsSerializer, TeamListSerializer, TeamOverviewSerializer, HomePageSerializer, CompactTeamStandingsSerializer, UserSerializer, LeagueMatchesSerializer
-from .services import get_tournament_stats, standings_cache_key, home_page_cache_key, is_valid_date
+from .serializers import (MatchSerializer, 
+                          TournamentSerializer, 
+                          GroupSerializer, 
+                          TeamBaseSerializer, 
+                          TeamStatsSerializer, 
+                          PlayerSerializer, 
+                          PlayerStatsSerializer, 
+                          TeamListSerializer, 
+                          TeamOverviewSerializer, 
+                          HomePageSerializer, 
+                          CompactTeamStandingsSerializer, 
+                          UserSerializer, 
+                          LeagueMatchesSerializer
+                          )
+from .services import (
+    get_tournament_stats, 
+    standings_cache_key, 
+    home_page_cache_key, 
+    is_valid_date, 
+    get_team_stats
+)
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.filters import OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -246,3 +266,18 @@ class TournamentStatisticAPIView(APIView):
     def get(self, request, external_id):
         tournament = get_object_or_404(Tournament, external_id=external_id)
         return Response(get_tournament_stats(tournament), status=status.HTTP_200_OK)   
+
+class TeamStatisticAPIView(APIView):
+    def get(self, request, external_id):
+        team = get_object_or_404(Team, external_id=external_id)
+
+        tournament_code = request.query_params.get('tournament_code')
+        if not tournament_code:
+            raise ValidationError({'tournament_code': 'This parameter is necessary'})
+        
+        tournament = get_object_or_404(Tournament, code=tournament_code)
+        stats_data = get_team_stats(
+            team_id=team.id, 
+            tournament_code=tournament.code
+        )
+        return Response(stats_data)

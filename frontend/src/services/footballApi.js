@@ -56,3 +56,7 @@ export const getTournamentStats = (tournamentId) => {
 export const getHomePage = (date) => {
     return request(date ? `/home/?date=${date}` : '/home/')
 }
+
+export const getTeamStats = (teamId, tournamentCode) => {
+    return request(`/teams/${teamId}/stats/?tournament_code=${tournamentCode}`)
+}

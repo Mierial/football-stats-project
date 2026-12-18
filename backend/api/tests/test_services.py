@@ -1,11 +1,17 @@
 from django.core.cache import cache
-from django.utils import timezone
-from api.services import get_tournament_stats, sync_all_competitions, sync_team_standings, sync_live_matches, home_page_cache_key
+from api.tests.conftest import create_match
+from api.services import (
+    get_tournament_stats, 
+    sync_all_competitions,
+    sync_team_standings, 
+    sync_live_matches, 
+    home_page_cache_key,
+    get_team_stats
+)
 from api.models import Match, Tournament, TeamStats, Team, Group
 from unittest.mock import patch
 from datetime import date
 import pytest
-from api.tests.conftest import create_match
 
 
 @pytest.mark.django_db
@@ -232,3 +238,31 @@ def test_sync_live_matches_delete_cache(home_team, away_team, tournament):
         sync_live_matches()   
     assert cache.get(cache_key_first) is None
     assert cache.get(cache_key_second) is None
+
+
+@pytest.mark.django_db
+def test_team_stats_info(tournament, group, home_team, away_team, team_stats):
+    create_match(1, tournament, home_team, away_team, 3, 0, matchday=1, status='FINISHED', date="2026-12-14T18:00:00Z")
+    create_match(2, tournament, away_team, home_team, 2, 0, matchday=2, status='FINISHED', date="2026-12-16T20:00:00Z")
+    create_match(4, tournament, away_team, home_team, 0, 0, matchday=4, status='FINISHED', date="2026-12-18T20:00:00Z")
+
+    create_match(3, tournament, home_team, away_team, 0, 2, matchday=3, status='IN_PLAY', date="2026-12-17T18:00:00Z")
+    stats = get_team_stats(team_id=home_team.id, tournament=tournament)
+
+
+    assert stats.get('games_played') == 3
+    assert stats.get('home_wins') == 1
+    assert stats.get('away_wins') == 0 
+
+    assert stats.get('home_goals_against') == 0
+    assert stats.get('home_goals_for') == 3
+    assert stats.get('away_goals_for') == 0
+    assert stats.get('away_goals_against') == 2
+
+    assert stats.get('clean_sheet_matches_count') == 2
+    assert stats.get('failed_to_score') == 2
+    assert stats.get('over_2_5_count') == 1
+    assert stats['biggest_win_match']['opponent']['id'] == away_team.id
+    assert stats['biggest_win_match']['goals_for'] == 3
+    
+

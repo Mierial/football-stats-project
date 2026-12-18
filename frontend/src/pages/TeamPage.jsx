@@ -8,6 +8,7 @@ import TeamMatches from '../components/Matches/TeamMatches';
 import TeamSquad from '../components/Team/TeamSquad'
 import StandingsTable from '../components/StandingsTable/StandingsTable';
 import TeamOverview from '../components/Team/TeamOverview';
+import TeamStats from '../components/Team/TeamStats';
 import Skeleton from '../components/Skeleton/Skeleton'
 
 const COMPONENT_CHOICES = {
@@ -15,6 +16,7 @@ const COMPONENT_CHOICES = {
     'squad': TeamSquad,
     'table': StandingsTable,
     'overview': TeamOverview,
+    'stats': TeamStats,
 }
 
 const TEAM_TABS = [
