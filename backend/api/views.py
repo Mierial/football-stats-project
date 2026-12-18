@@ -3,6 +3,7 @@ from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
+from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats, MatchResultVote
 from .serializers import (MatchSerializer, 
                           TournamentSerializer, 
                           GroupSerializer, 
@@ -273,20 +274,44 @@ class TournamentStatisticAPIView(APIView):
 class TeamStatisticAPIView(APIView):
     def get(self, request, external_id):
         team = get_object_or_404(Team, external_id=external_id)
-
+        team_tournaments = Tournament.objects.filter(groups__team_stats__team=team).distinct()
         tournament_code = request.query_params.get('tournament_code')
-        if not tournament_code:
-            raise ValidationError({'tournament_code': 'This parameter is necessary'})
-        
-        tournament = get_object_or_404(Tournament, code=tournament_code)
+
+        if tournament_code:
+            tournament = Tournament.objects.filter(code=tournament_code).first()
+        else:
+            tournament = team_tournaments.first()
+        if not tournament:
+            return Response({'stats': None}, status=200)
+
         stats = get_team_stats(
             team_id=team.id, 
             tournament_code=tournament.code
         )
-        team_tournaments = Tournament.objects.filter(groups__team_stats__team=team).distinct()
 
         stats_data = {
             "stats": stats,
             'team_leagues': TournamentSerializer(team_tournaments, many=True).data
         }
         return Response(stats_data)
+
+class MatchResulVoteAPIView(APIView):
+    permission_classes=[IsAuthenticatedOrReadOnly]
+    def get(self, request, external_id):
+        match_obj = get_object_or_404(Match, external_id=external_id)
+        votes_data = calculate_votes_count(match=match_obj)
+        return Response({'votes': votes_data}, status=status.HTTP_200_OK)
+    
+    def post(self, request, external_id):
+        match_obj = get_object_or_404(Match, external_id=external_id)
+        serializer = MatchResultVoteSerializerVote(
+            data=request.data, 
+            context={'request': request, 'match': match_obj}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save(match=match_obj, user=request.user)
+        votes_data = calculate_votes_count(match_obj)
+
+        return Response(
+            {'votes': votes_data}, status=status.HTTP_201_CREATED
+        )

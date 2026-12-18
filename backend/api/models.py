@@ -2,6 +2,7 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class Tournament(models.Model):
     external_id = models.IntegerField(unique=True, null=True, blank=True)
@@ -444,5 +445,20 @@ class MatchEvent(models.Model):
     def save(self, *args, **kwargs):
         self.arrange_player_stats_places(tournament=self.match.tournament)
         super().save(*args, **kwargs)
-        
-        
+
+class MatchResultVote(models.Model):
+    class VoteChoices(models.TextChoices):
+        HOME = '1'
+        DRAW = 'X'
+        AWAY= '2' 
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='votes')
+    match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name='votes')
+    choice = models.CharField(max_length=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'match'],
+                name="unique_user_match_vote"
+            )
+        ]

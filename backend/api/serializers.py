@@ -2,8 +2,8 @@ from django.db.models import Q
 from rest_framework import serializers
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
-
-from .models import Team, Tournament, Group, Match, TeamStats, Player, PlayerTransfer, MatchEvent, PlayerStats
+from django.utils import timezone
+from .models import Team, Tournament, Group, Match, TeamStats, Player, PlayerTransfer, MatchEvent, PlayerStats, MatchResultVote
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
@@ -73,7 +73,7 @@ class MatchSerializer(serializers.ModelSerializer):
     class Meta:
         model = Match
         fields = ['id', 'home_team', 'away_team', 'home_goals', 'status', 'current_minute',
-                  'away_goals', 'stage', 'group', 'tournament', 'matchday', 'date']
+                  'away_goals', 'stage', 'group', 'tournament', 'matchday', 'date', 'external_id']
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
@@ -213,7 +213,7 @@ class TeamStatsSerializer(serializers.ModelSerializer):
 
 class TeamOverviewSerializer(serializers.ModelSerializer):
     recent_form = serializers.ReadOnlyField(source='get_recent_form')
-    next_match = MatchSerializer(source='get_next_match', read_only=True)
+    next_match = MatchSerializer(source='get_next_match', read_only=True, null=True)
     mini_standings = TeamStatsSerializer(source='get_mini_standings', many=True, read_only=True)
     main_league = serializers.ReadOnlyField(source='main_league.name', read_only=True)
     class Meta:
@@ -263,3 +263,22 @@ class CompactTeamStandingsSerializer(serializers.ModelSerializer):
 class LeagueMatchesSerializer(serializers.Serializer):
     tournament = TournamentSerializer()
     matches = MatchSerializer(many=True)
+
+
+class MatchResultVoteSerializerVote(serializers.ModelSerializer):
+    choice = serializers.ChoiceField(choices=['1', 'X', '2'])
+    class Meta:
+        model = MatchResultVote
+        fields = ['id', 'choice', 'user', 'match']
+        read_only_fields = ['user', 'match']
+
+    
+    def validate(self, attrs):
+        match=self.context['match']
+        user=self.context['request'].user
+        if match.status not in ('SCHEDULED', 'TIMED') or match.date<timezone.now():
+            raise serializers.ValidationError('You aren`t able to vote at started match')
+        user=attrs['user']
+        if MatchResultVote.objects.filter(user=user, match=match).exists():
+            raise serializers.ValidationError('You`ve already voted in this match')
+        return attrs
