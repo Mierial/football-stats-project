@@ -278,7 +278,6 @@ class MatchResultVoteSerializerVote(serializers.ModelSerializer):
         user=self.context['request'].user
         if match.status not in ('SCHEDULED', 'TIMED') or match.date<timezone.now():
             raise serializers.ValidationError('You aren`t able to vote at started match')
-        user=attrs['user']
         if MatchResultVote.objects.filter(user=user, match=match).exists():
             raise serializers.ValidationError('You`ve already voted in this match')
         return attrs

@@ -143,7 +143,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         team = self.get_queryset().filter(external_id=team_id).select_related('country', 'main_league').prefetch_related('players').first()
-        if team and team.stadium:
+        if team.stadium and team.coach:
             serializer = self.get_serializer(team)
             return Response(serializer.data)
 

@@ -204,7 +204,7 @@ const TeamStats = ({ teamId, tournamentCode }) => {
 
         const stats = result.stats
         if (!stats || stats.games_played === 0) {
-            return <p className="team-stats__message">Команда ще не зіграла жодного матчу в цьому турнірі</p>
+            return <p className="team-stats__me ssage">Команда ще не зіграла жодного матчу в цьому турнірі</p>
         }
 
         const diffTone = stats.goal_difference > 0 ? 'positive' : stats.goal_difference < 0 ? 'negative' : null
