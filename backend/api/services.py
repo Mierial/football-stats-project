@@ -128,7 +128,6 @@ def sync_league_teams(league_code: str):
                 obj.name = team_data.get('name', '')
                 obj.short_name= team_data.get('tla', '') or team_data.get('shortName', '')
                 obj.image= team_data.get('crest', '')
-                obj.website= team_data.get('website', '')
                 obj.stadium= team_data.get('venue', ''  )
                 obj.main_league= tournament_obj
                 teams_to_update.append(obj)
@@ -138,8 +137,6 @@ def sync_league_teams(league_code: str):
                     name=team_data.get('name', ''),
                     short_name=team_data.get('tla', '') or team_data.get('shortName', ''),
                     image=team_data.get('crest', ''),
-                    website=team_data.get('website', ''),
-                    stadium=team_data.get('venue', ''),
                     main_league=tournament_obj
                 )
                 teams_to_create.append(new_obj)
@@ -193,7 +190,7 @@ def sync_team_by_id(team_id: int):
         coach_name = ''
         coach_data = data.get('coach', '')
         if coach_data:
-            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}" if coach_data.get('firstName') else None
+            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}" if coach_data.get('firstName') and coach_data.get('lastName') else None
 
         country_obj = Country.objects.filter(name=area_data.get('name')).first()
         tournament_ids = [t.get('id') for t in data.get('runningCompetitions', []) if t.get('type') == 'LEAGUE']

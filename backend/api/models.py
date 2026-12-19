@@ -143,7 +143,6 @@ class Team(models.Model):
             start_pos = team_position-2
             end_pose = team_position +1
         return standings[start_pos:end_pose]
-    
 class MatchStatus(models.TextChoices):
     SCHEDULED = 'SCHEDULED', 'Ще не почався'
     IN_PLAY = 'IN_PLAY', 'Триває'

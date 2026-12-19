@@ -122,10 +122,9 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = Team.objects.all()
         if self.action == 'list':
             queryset = Team.objects.all().select_related('country')            
-        league_code = self.request.query_params.get('league_code') or self.request.query_params.get('group__tournament__code')
-
-        if league_code:
-            queryset = queryset.filter(main_league__code=league_code)
+            league_code = self.request.query_params.get('league_code') or self.request.query_params.get('group__tournament__code')
+            if league_code:
+                queryset = queryset.filter(main_league__code=league_code)
         return queryset
 
     @action(detail=True, methods=['get'], url_path='overview')
@@ -133,7 +132,6 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         obj = self.get_object()
         serializer = TeamOverviewSerializer(obj, context={'request': request})
         return Response(serializer.data)
-    
     @method_decorator(cache_page(60*60*24))
     def retrieve(self, request, *args, **kwargs):
         team_id = self.kwargs.get(self.lookup_field)
@@ -143,12 +141,12 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         team = self.get_queryset().filter(external_id=team_id).select_related('country', 'main_league').prefetch_related('players').first()
-        if team.stadium and team.coach:
+        if team.main_league:
             serializer = self.get_serializer(team)
             return Response(serializer.data)
 
         lock_key=f"syncing_team_{team_id}"
-        if cache.add(lock_key, True, timeout=60):
+        if cache.add(lock_key, True, timeout=30):
             sync_team_task.delay(team_id=team_id)
 
         return Response(

@@ -59,8 +59,7 @@ const TeamPage = () => {
             if(timerId){ clearTimeout(timerId) }
         }
     }, [teamId])   
-    
-    
+    console.log(teamData)
     useEffect(() => {
         if(tabId !== 'matches') return;
         setIsLoading(true);
