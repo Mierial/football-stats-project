@@ -11,7 +11,8 @@ from .views import (
     register,
     user_profile,
     TournamentStatisticAPIView,
-    TeamStatisticAPIView
+    TeamStatisticAPIView, 
+    MatchResulVoteAPIView,
 )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView, 
@@ -36,6 +37,7 @@ urlpatterns = [
     path('auth/refresh', TokenRefreshView.as_view(), name='token-refresh'),
     path('profile/me', user_profile, name='user_profile'),
     path('teams/<int:external_id>/stats/', TeamStatisticAPIView.as_view(), name='team-stats'),
+    path('matches/<int:external_id>/vote', MatchResulVoteAPIView.as_view(), name='match-vote'),
 
     path('', include(router.urls)),
 ]

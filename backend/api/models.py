@@ -128,6 +128,8 @@ class Team(models.Model):
 
     @property
     def get_mini_standings(self):
+        if not self.main_league:
+            return None
         standings = TeamStats.objects.filter(
             group__tournament__code=self.main_league.code
             ).order_by('place').select_related('team')

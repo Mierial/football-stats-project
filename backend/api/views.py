@@ -300,7 +300,12 @@ class MatchResulVoteAPIView(APIView):
     def get(self, request, external_id):
         match_obj = get_object_or_404(Match, external_id=external_id)
         votes_data = calculate_votes_count(match=match_obj)
-        return Response({'votes': votes_data}, status=status.HTTP_200_OK)
+        user = request.user
+        if not user.is_authenticated:
+            user_choice=None
+        else:
+            user_choice = MatchResultVote.objects.filter(match=match_obj, user=user).values_list('choice', flat=True).first()
+        return Response({'votes': votes_data, 'user_choice': user_choice}, status=status.HTTP_200_OK)
     
     def post(self, request, external_id):
         match_obj = get_object_or_404(Match, external_id=external_id)
@@ -309,7 +314,7 @@ class MatchResulVoteAPIView(APIView):
             context={'request': request, 'match': match_obj}
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save(match=match_obj, user=request.user)
+        serializer.save(match=match_obj, user=request.user) 
         votes_data = calculate_votes_count(match_obj)
 
         return Response(
