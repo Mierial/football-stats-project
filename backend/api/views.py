@@ -121,10 +121,12 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         queryset = Team.objects.all()
         if self.action == 'list':
-            queryset = Team.objects.all().select_related('country')            
+            queryset = queryset.select_related('country')            
             league_code = self.request.query_params.get('league_code') or self.request.query_params.get('group__tournament__code')
             if league_code:
                 queryset = queryset.filter(main_league__code=league_code)
+        elif self.action == 'retrieve':
+            queryset = queryset.select_related('country', 'main_league').prefetch_related('players')
         return queryset
 
     @action(detail=True, methods=['get'], url_path='overview')
@@ -140,7 +142,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 {'detail': 'team id is required'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        team = self.get_queryset().filter(external_id=team_id).select_related('country', 'main_league').prefetch_related('players').first()
+        team = self.get_queryset().filter(external_id=team_id).first()
         if team.main_league:
             serializer = self.get_serializer(team)
             return Response(serializer.data)
