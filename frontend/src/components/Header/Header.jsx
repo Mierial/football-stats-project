@@ -25,9 +25,8 @@ const GithubIcon = () => (
 
 const Header = (props) => {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
-    const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('access')))
     const closeAuth = useCallback(() => setIsAuthOpen(false), []);
-    const { toggleTheme, isDarkTheme, isMenuOpen, toggleMenu } = props
+    const { toggleTheme, isDarkTheme, isMenuOpen, toggleMenu, isAuthenticated, setIsAuthenticated } = props
 
     const themeLabel = isDarkTheme ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'
 

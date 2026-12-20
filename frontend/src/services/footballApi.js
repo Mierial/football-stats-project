@@ -1,3 +1,4 @@
+import { authFetch } from "./authFetch";
 const BASE_URL = import.meta.env.VITE_API_URL
 
 const request = async (endpoint) => {
@@ -59,4 +60,22 @@ export const getHomePage = (date) => {
 
 export const getTeamStats = (teamId, tournamentCode) => {
     return request(`/teams/${teamId}/stats/?tournament_code=${tournamentCode}`)
+}
+
+export const getMatchVotes = async (matchId) => {
+    const response = await authFetch(`/matches/${matchId}/vote`)
+    if (!response.ok) {
+        throw new Error(`Помилка сервера: ${response.status}`)
+    }
+    return response.json()
+}
+
+export const sendMatchVote = async (matchId, choice) => {
+    const response = await authFetch(`/matches/${matchId}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ choice }),
+    })
+    const data = await response.json().catch(() => ({}))
+    return { ok: response.ok, status: response.status, data }
 }

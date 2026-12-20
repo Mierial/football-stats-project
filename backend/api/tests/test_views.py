@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 from api.tests.conftest import create_match
 from api.services import standings_cache_key
 from django.core.cache import cache
+from api.models import MatchResultVote
 
 @pytest.fixture
 def client():
@@ -104,3 +105,38 @@ def test_home_page_with_invalid_date(client, tournament, home_team, away_team):
     response = client.get('/home/?date=2026-12-17')
     assert response.status_code == 200
     
+@pytest.mark.django_db
+def test_match_vote_save_without_duplicates(client, tournament, home_team, away_team, django_user_model):
+    second_match = create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED', date="2026-12-21")
+    user = django_user_model.objects.create_user(username='artem', password='12345')
+
+    client.force_authenticate(user=user)
+    response = client.post('/matches/2/vote', data={'choice': 'X'}, format='json')
+    assert response.status_code == 201
+    assert MatchResultVote.objects.filter(match=second_match, user=user).exists()
+    response = client.post('/matches/2/vote', data={'choice': 'X'}, format='json')
+    assert response.status_code == 400
+    assert MatchResultVote.objects.filter(match=second_match).count() == 1
+
+@pytest.mark.django_db 
+@pytest.mark.parametrize(
+    'match_status, expected_status, expected_count', 
+    [
+        ('LIVE', 400, 0),
+        ('FINISHED', 400, 0),
+    ]
+)
+def test_cannot_vote_on_finished_or_live_matches(
+    client, tournament, home_team, away_team, expected_count,
+    django_user_model, match_status, expected_status
+):
+    match = create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status=match_status, date="2026-12-21")
+
+    user = django_user_model.objects.create_user(username='artem', password='12345')
+
+    client.force_authenticate(user=user)
+    response = client.post(f'/matches/{match.external_id}/vote', data={'choice': '1'}, format='json')
+
+    assert response.status_code == expected_status
+    assert MatchResultVote.objects.count() == expected_count
+

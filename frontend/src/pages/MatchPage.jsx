@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getMatchById } from '../services/footballApi'
 import { getStatus } from '../components/Matches/matchStatuses'
 import Skeleton from '../components/Skeleton/Skeleton'
+import MatchVote from '../components/MatchVote/MatchVote'
 import './MatchPage.css'
 
 const RETRY_DELAY = 2000
@@ -75,6 +76,7 @@ const MatchPage = () => {
     const finished = status.kind === 'finished'
     const homeWon = finished && match.home_goals > match.away_goals
     const awayWon = finished && match.away_goals > match.home_goals
+    const isVotingOpen = ['SCHEDULED', 'TIMED'].includes(match.status) && new Date(match.date) > new Date()
 
     return (
         <div className="match-page">
@@ -118,10 +120,12 @@ const MatchPage = () => {
                 <p className="match-page__date">{formatDate(match.date)}</p>
             </section>
 
-            <section className="match-page__card match-page__card--soon">
-                <h3 className="match-page__title">Голосування і статистика</h3>
-                <p className="match-page__text">Скоро тут з'являться голосування 1 / X / 2 та порівняння команд.</p>
-            </section>
+            <MatchVote
+                matchId={matchId}
+                homeName={match.home_team?.name}
+                awayName={match.away_team?.name}
+                isOpen={isVotingOpen}
+            />
         </div>
     )
 }

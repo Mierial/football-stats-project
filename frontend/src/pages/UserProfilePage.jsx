@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Skeleton from "../components/Skeleton/Skeleton";
 
 const BASE_URL = import.meta.env.VITE_API_URL
-const UserProfilePage = () => {
+const UserProfilePage = ({ setIsAuthenticated }) => {
     const [isLoading, setIsLoading] = useState(true)
     const [user, setUser] = useState(null)
     const navigate = useNavigate();
@@ -11,6 +11,7 @@ const UserProfilePage = () => {
         const access_token = localStorage.getItem('access')
 
         if (!access_token) {
+            setIsAuthenticated(false)
             navigate('/auth/login')
             return;
         }
@@ -29,6 +30,7 @@ const UserProfilePage = () => {
                 }
                 else{
                     localStorage.clear();
+                    setIsAuthenticated(false)
                     navigate('/auth/login');
                     return null;
                 }
@@ -69,7 +71,7 @@ const UserProfilePage = () => {
             }
         }
         getUserProfile()
-    }, [navigate])
+    }, [navigate, setIsAuthenticated])
 
     if (isLoading) return <Skeleton rows={4} height={56} />
     if(!user) {return <div>Error</div>}

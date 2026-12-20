@@ -13,6 +13,7 @@ import TeamsPage from './pages/TeamsPage'
 import StatsPage from './pages/StatsPage'
 import MatchPage from './pages/MatchPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AuthPage from './pages/AuthPage'
 
 function App() {
     const [isDarkTheme, setDarkTheme] = useState(true)
@@ -22,6 +23,7 @@ function App() {
     };
 
     const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('access')))
 
     const toggleMenu = () => {
       setIsMenuOpen(prev => !prev);
@@ -33,14 +35,15 @@ function App() {
 
   return (
       <div className="app-grid" data-theme={isDarkTheme ? 'dark' : 'light'}>
-        <Header toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} isMenuOpen={isMenuOpen} toggleMenu={toggleMenu} />
+        <Header toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} isMenuOpen={isMenuOpen} toggleMenu={toggleMenu} isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated} />
         <SidePanel isOpen={isMenuOpen} onClose={closeMenu} />
         <div className="main-content">
           <Routes>
             <Route path='/tournament/:leagueCode' element={<TournamentPage/>}></Route>
             <Route path='team/:teamId' element={<TeamPage />}></Route>
             <Route path='/' element={<HomePage />}></Route>
-            <Route path='/profile/me' element={<UserProfilePage/>}></Route>
+            <Route path='/profile/me' element={<UserProfilePage setIsAuthenticated={setIsAuthenticated} />}></Route>
+            <Route path='/auth/login' element={<AuthPage setIsAuthenticated={setIsAuthenticated} />}></Route>
             <Route path='/matches/:matchId' element={<MatchPage />}></Route>
             <Route path='/news' element={<NewsPage />}></Route>
             <Route path='/teams' element={<TeamsPage />}></Route>

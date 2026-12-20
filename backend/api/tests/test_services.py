@@ -247,7 +247,7 @@ def test_team_stats_info(tournament, group, home_team, away_team, team_stats):
     create_match(4, tournament, away_team, home_team, 0, 0, matchday=4, status='FINISHED', date="2026-12-18T20:00:00Z")
 
     create_match(3, tournament, home_team, away_team, 0, 2, matchday=3, status='IN_PLAY', date="2026-12-17T18:00:00Z")
-    stats = get_team_stats(team_id=home_team.id, tournament=tournament)
+    stats = get_team_stats(team_id=home_team.id, tournament_code=tournament.code)
 
 
     assert stats.get('games_played') == 3
