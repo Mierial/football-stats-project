@@ -11,4 +11,6 @@ COPY . /app/
 
 RUN python manage.py collectstatic --noinput
 
+ENV GUNICORN_CMD_ARGS="--workers=2 --bind=0.0.0.0:8000"
+
 CMD ["gunicorn", "core.wsgi:application", "--bind", "0.0.0.0:8000"]

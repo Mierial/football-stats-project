@@ -21,6 +21,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class TournamentSerializer(serializers.ModelSerializer):
+    
     class Meta: 
         model = Tournament
         fields = '__all__'
@@ -277,7 +278,7 @@ class MatchResultVoteSerializerVote(serializers.ModelSerializer):
         match=self.context['match']
         user=self.context['request'].user
         if match.status not in ('SCHEDULED', 'TIMED') or match.date<timezone.now():
-            raise serializers.ValidationError('You aren`t able to vote at started match')
+            raise serializers.ValidationError('Ви не можете голосувати в матчі, який вже почався.')
         if MatchResultVote.objects.filter(user=user, match=match).exists():
-            raise serializers.ValidationError('You`ve already voted in this match')
+            raise serializers.ValidationError('Ви вже проголосували в цьому матчі.')
         return attrs

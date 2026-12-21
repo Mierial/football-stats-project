@@ -24,8 +24,8 @@ class Tournament(models.Model):
     @property
     def days_to_end(self):
         if not self.end_date:
-            return None 
-        days = (self.end_date - self.start_date).days
+            return None
+        days = (self.end_date - timezone.localdate()).days
         return max(0, days)
 
 class Group(models.Model):

@@ -21,8 +21,7 @@ const EntityHeader = (props) => {
     const breadcrumbLeague = main_league
     const hasDetails = website || coach || stadium
     const displayCountry = country || tournament?.country
-    const percents = 2
-
+    const percents = 50
     return (
         <>
         <header className="page-header">
