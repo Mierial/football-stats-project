@@ -31,6 +31,16 @@ def is_valid_date(value) -> bool:
         return False
     return True
 
+def get_coach_name(coach_data: dict | None) -> str | None:
+    coach_data = coach_data or {}
+    first_name = coach_data.get('firstName')
+    last_name = coach_data.get('lastName')
+
+    if not first_name or not last_name:
+        return coach_data.get('name') or None
+
+    return f"{first_name} {last_name}"
+
 def parsed_date_to_ISO(date):
     return timezone.localdate(date).isoformat()
 
@@ -129,13 +139,13 @@ def sync_league_teams(league_code: str):
             external_id = team_data.get('id')  
             obj = teams_map.get(external_id)
             coach_data = team_data.get('coach')
-            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}"  if coach_data.get('firstName') else None
+            coach_name = get_coach_name(coach_data)
             if obj:
                 obj.name = team_data.get('name', '')
                 obj.short_name= team_data.get('tla', '') or team_data.get('shortName', '')
                 obj.image= team_data.get('crest', '')
-                obj.stadium= team_data.get('venue', ''  )
-                obj.website = team_data.get('website') or '',
+                obj.stadium= team_data.get('venue', '')
+                obj.website = team_data.get('website') or ''
                 obj.coach = coach_name
                 teams_to_update.append(obj)
             else:
@@ -198,7 +208,7 @@ def sync_team_by_id(team_id: int):
         coach_name = ''
         coach_data = data.get('coach', '')
         if coach_data:
-            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}" if coach_data.get('firstName') and coach_data.get('lastName') else None
+            coach_name = get_coach_name(coach_data)
 
         country_obj = Country.objects.filter(name=area_data.get('name')).first()
         tournament_ids = [t.get('id') for t in data.get('runningCompetitions', []) if t.get('type') == 'LEAGUE']
@@ -448,13 +458,14 @@ def sync_live_matches() -> list | None:
     matches_dict = {m.external_id: m for m in existing_matches}
     matches_to_update=[]
     league_to_update_standings = set()
+    dates_to_invalidate = []
     for match_data in data['matches']:
         match_obj = matches_dict.get(match_data['id'])
         if match_obj:
             api_home_goals = match_data['score']['fullTime']['home']
             api_away_goals = match_data['score']['fullTime']['away']
             if match_obj.home_goals != api_home_goals or match_obj.away_goals != api_away_goals:
-                date_to_invalidate = match_obj.date
+                dates_to_invalidate.append(match_obj.date)
             match_obj.home_goals = api_home_goals
             match_obj.away_goals = api_away_goals
             match_obj.current_minute = match_data.get('minute')
@@ -470,8 +481,8 @@ def sync_live_matches() -> list | None:
             matches_to_update, 
             ['home_goals', 'away_goals', 'current_minute', 'status']
         )
-    if date_to_invalidate:
-        cache.delete(home_page_cache_key(parsed_date_to_ISO(date_to_invalidate)))
+    for date in dates_to_invalidate:
+        cache.delete(home_page_cache_key(parsed_date_to_ISO(date)))
     return list(league_to_update_standings)
 
 
