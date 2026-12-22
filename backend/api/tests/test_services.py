@@ -8,9 +8,10 @@ from api.services import (
     sync_live_matches, 
     home_page_cache_key,
     get_team_stats,
-    parsed_date_to_ISO
+    parsed_date_to_ISO,
+    sync_team_by_id
 )
-from api.models import Match, Tournament, TeamStats, Team, Group
+from api.models import Match, Tournament, TeamStats, Team, Group, Player
 from unittest.mock import patch
 from datetime import date
 import pytest
@@ -262,3 +263,36 @@ def test_team_stats_info(tournament, group, home_team, away_team, team_stats):
     assert stats['biggest_win_match']['goals_for'] == 3
     
 
+
+@pytest.mark.django_db
+def test_sync_team_by_id_without_league(tournament, team, country):
+    with patch('api.services.client.get_team') as mock_get:
+        mock_get.return_value = {
+            'id': 10,
+            'name': 'Dynamo Kyiv',
+            'shortName': 'Dynamo',
+            'tla': 'DYN',
+            'crest': 'https://crests.football-data.org/1.png',
+            'website': 'https://fcdynamo.com',
+            'venue': 'Olimpiyskiy',
+            'area': {'id': 1, 'name': 'Ukraine'},
+            'runningCompetitions': [
+                {'id': 999, 'name': 'Ukrainian league', 'code': 'ucfl', 'type': 'LEAGUE'},
+            ],
+            'coach': {'id': 50, 'firstName': None, 'lastName': None, 'name': 'Test Coach'},
+            'squad': [
+                {
+                    'id': 100,
+                    'name': 'Ivan Petrenko',
+                    'position': 'Goalkeeper',
+                    'dateOfBirth': '2000-05-10',
+                    'nationality': 'Ukraine',
+                    'shirtNumber': 1,
+                },
+            ],
+        }
+        sync_team_by_id(team.external_id)
+
+        team.refresh_from_db()
+
+        assert team.main_league.external_id==1000

@@ -86,7 +86,7 @@ def team(tournament):
         external_id=10,
         name='Dynamo Kyiv',
         stadium='Olimpiyskiy',
-        coach='Test Coach',
+        coach=None,
         main_league=tournament,
         details_synced_at=timezone.now()
     )

@@ -219,19 +219,22 @@ def sync_team_by_id(team_id: int):
             or Tournament.objects.filter(external_id__in=other_tour_ids).first()
         )   
 
+        defaults = {
+            'name': data.get('name', ''),
+            'short_name': data.get('tla', ''),
+            'image': data.get('crest', ''),
+            'website': data.get('website', ''),
+            'coach': coach_name,
+            'stadium': data.get('venue', ''),
+            'country': country_obj,
+            'details_synced_at': timezone.now(),
+        }
+        if main_competition_obj:
+            defaults['main_league'] = main_competition_obj
+
         team_obj, _ = Team.objects.update_or_create(
             external_id=team_id,
-            defaults={
-                'name': data.get('name', ''),
-                'short_name': data.get('tla', ''),
-                'image': data.get('crest', ''),
-                'website': data.get('website', ''),
-                'coach': coach_name,
-                'stadium': data.get('venue', ''),
-                'country': country_obj,
-                'main_league': main_competition_obj,
-                'details_synced_at': timezone.now(),
-            }
+            defaults=defaults,
         )
 
         
