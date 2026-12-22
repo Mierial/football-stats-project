@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
@@ -42,6 +44,8 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
 from rest_framework.decorators import api_view, permission_classes
+
+TEAM_DETAILS_TTL = timedelta(days=7)
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
@@ -134,7 +138,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         obj = self.get_object()
         serializer = TeamOverviewSerializer(obj, context={'request': request})
         return Response(serializer.data)
-    @method_decorator(cache_page(60*60*24))
+       
     def retrieve(self, request, *args, **kwargs):
         team_id = self.kwargs.get(self.lookup_field)
         if not team_id:
@@ -142,8 +146,10 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 {'detail': 'team id is required'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        team = self.get_queryset().filter(external_id=team_id).first()
-        if team.main_league:
+        team = get_object_or_404(self.get_queryset() ,external_id=team_id)
+        synced_at = team.details_synced_at
+        is_stale = synced_at is None or synced_at + TEAM_DETAILS_TTL <= timezone.now()
+        if not is_stale:
             serializer = self.get_serializer(team)
             return Response(serializer.data)
 
@@ -155,6 +161,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
             {"status": "pending", "message": "Дані команди завантажуються"},
             status=status.HTTP_202_ACCEPTED
         )
+
 
     def list(self, request, *args, **kwargs):
         serilaizer = self.get_serializer(self.get_queryset(), many=True)

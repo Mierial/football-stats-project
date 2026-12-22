@@ -88,6 +88,7 @@ class Team(models.Model):
                                     null=True,
                                     blank=True
                                     )
+    details_synced_at = models.DateTimeField(null=True, blank=True)
     class Meta:
         verbose_name = 'Команда'
         verbose_name_plural = 'Команди'

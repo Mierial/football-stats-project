@@ -1,4 +1,5 @@
 from django.db.models.functions import Round
+from django.utils import timezone
 import requests
 from django.utils.dateparse import parse_date
 from django.conf import settings
@@ -118,18 +119,21 @@ def sync_league_teams(league_code: str):
                 'image': comp_data.get('emblem', ''),
             }
         )
-        external_ids = [t.id for t in teams_list]
+        external_ids = [t.get('id') for t in teams_list]
         teams = Team.objects.filter(external_id__in=external_ids)
         teams_map = {t.external_id: t for t in teams if t.external_id}
         for team_data in teams_list:
             external_id = team_data.get('id')  
             obj = teams_map.get(external_id)
+            coach_data = team_data.get('coach')
+            coach_name = f"{coach_data.get('firstName')} {coach_data.get('lastName')}"  if coach_data.get('firstName') else None
             if obj:
                 obj.name = team_data.get('name', '')
                 obj.short_name= team_data.get('tla', '') or team_data.get('shortName', '')
                 obj.image= team_data.get('crest', '')
                 obj.stadium= team_data.get('venue', ''  )
-                obj.main_league= tournament_obj
+                obj.website = team_data.get('website') or '',
+                obj.coach = coach_name
                 teams_to_update.append(obj)
             else:
                 new_obj = Team(
@@ -137,7 +141,8 @@ def sync_league_teams(league_code: str):
                     name=team_data.get('name', ''),
                     short_name=team_data.get('tla', '') or team_data.get('shortName', ''),
                     image=team_data.get('crest', ''),
-                    main_league=tournament_obj
+                    website = team_data.get('website') or '',
+                    coach = coach_name,
                 )
                 teams_to_create.append(new_obj)
         if teams_to_create:
@@ -146,7 +151,7 @@ def sync_league_teams(league_code: str):
         if teams_to_update:
             Team.objects.bulk_update(
                 teams_to_update, 
-                ['name', 'short_name', 'image', 'website', 'stadium', 'main_league'], 
+                ['name', 'short_name', 'image', 'website', 'stadium'], 
                 batch_size=100
                 )
         
@@ -212,6 +217,7 @@ def sync_team_by_id(team_id: int):
                 'stadium': data.get('venue', ''),
                 'country': country_obj,
                 'main_league': main_competition_obj,
+                'details_synced_at': timezone.now(),
             }
         )
 
@@ -445,7 +451,7 @@ def sync_live_matches() -> list | None:
             api_home_goals = match_data['score']['fullTime']['home']
             api_away_goals = match_data['score']['fullTime']['away']
             if match_obj.home_goals != api_home_goals or match_obj.away_goals != api_away_goals:
-                cache.delete(home_page_cache_key(match_obj.date))
+                date_cache_key = match_obj.date
             match_obj.home_goals = api_home_goals
             match_obj.away_goals = api_away_goals
             match_obj.current_minute = match_data.get('minute')
@@ -457,10 +463,12 @@ def sync_live_matches() -> list | None:
             matches_to_update.append(match_obj)
    
     if matches_to_update:
-        Match.objects.bulk_update(
+        Match.objects.bulk_update( 
             matches_to_update, 
             ['home_goals', 'away_goals', 'current_minute', 'status']
         )
+    if date_cache_key:
+        cache.delete(home_page_cache_key(timezone.localdate(match_obj.date).isoformat()))
     return list(league_to_update_standings)
 
 

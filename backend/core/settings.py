@@ -200,7 +200,7 @@ CELERY_BEAT_SCHEDULE = {
     'update_league_standings': {
         'task': 'api.tasks.sync_all_leagues_team_standings_task',
         'schedule': crontab(day_of_week='sat,sun', hour='14-23', minute=0) 
-    },
+        },
     'update_leagues_matchday': {
             'task': 'api.tasks.sync_tournaments_info_task',
             'schedule': crontab(hour=21, minute=22) 
@@ -213,6 +213,11 @@ CELERY_BEAT_SCHEDULE = {
     'update_leagues_matchday': {
     'task': 'api.tasks.sync_tournaments_info_task',
     'schedule': crontab(hour='6,22', minute=16),
+        },
+
+    'sync-league-teams-nightly': {
+    'task': 'api.tasks.sync_all_league_teams_task',
+    'schedule': crontab(hour=3, minute=0),
         },
 
 }
