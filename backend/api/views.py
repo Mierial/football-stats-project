@@ -138,7 +138,8 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         obj = self.get_object()
         serializer = TeamOverviewSerializer(obj, context={'request': request})
         return Response(serializer.data)
-       
+    
+    @method_decorator(cache_page(60*60*24))
     def retrieve(self, request, *args, **kwargs):
         team_id = self.kwargs.get(self.lookup_field)
         if not team_id:

@@ -88,6 +88,7 @@ def team(tournament):
         stadium='Olimpiyskiy',
         coach='Test Coach',
         main_league=tournament,
+        details_synced_at=timezone.now()
     )
 
 @pytest.fixture

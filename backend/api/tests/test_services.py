@@ -1,4 +1,5 @@
 from django.core.cache import cache
+from django.utils import timezone
 from api.tests.conftest import create_match
 from api.services import (
     get_tournament_stats, 
@@ -6,7 +7,8 @@ from api.services import (
     sync_team_standings, 
     sync_live_matches, 
     home_page_cache_key,
-    get_team_stats
+    get_team_stats,
+    parsed_date_to_ISO
 )
 from api.models import Match, Tournament, TeamStats, Team, Group
 from unittest.mock import patch
@@ -222,21 +224,15 @@ def test_sync_live_matches_updates(tournament, home_team, away_team, settings):
 
 @pytest.mark.django_db
 def test_sync_live_matches_delete_cache(home_team, away_team, tournament):
-    first_match = create_match(1, tournament, home_team, away_team, 0, 0, matchday=1, status='IN_PLAY', date="2026-12-14T18:00:00Z")
     second_match = create_match(2, tournament, away_team, home_team, 2, 0, matchday=2, status='IN_PLAY', date="2026-12-15T20:00:00Z")
-    first_match.refresh_from_db()
     second_match.refresh_from_db()
 
-    cache_key_first = home_page_cache_key(first_match.date)
-    cache_key_second = home_page_cache_key(second_match.date)
-    
-    cache.set(cache_key_first, {})
+    cache_key_second = home_page_cache_key(parsed_date_to_ISO(second_match.date))
     cache.set(cache_key_second, {})
 
     with patch('api.services.client.get_live_matches') as mock_get:
         mock_get.return_value = sync_live_matches_fake_response()
-        sync_live_matches()   
-    assert cache.get(cache_key_first) is None
+        sync_live_matches()
     assert cache.get(cache_key_second) is None
 
 

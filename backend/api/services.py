@@ -31,6 +31,9 @@ def is_valid_date(value) -> bool:
         return False
     return True
 
+def parsed_date_to_ISO(date):
+    return timezone.localdate(date).isoformat()
+
 def sync_all_competitions():
     data = client.get_all_competitions()
     if not data or not data.get('competitions'):
@@ -451,7 +454,7 @@ def sync_live_matches() -> list | None:
             api_home_goals = match_data['score']['fullTime']['home']
             api_away_goals = match_data['score']['fullTime']['away']
             if match_obj.home_goals != api_home_goals or match_obj.away_goals != api_away_goals:
-                date_cache_key = match_obj.date
+                date_to_invalidate = match_obj.date
             match_obj.home_goals = api_home_goals
             match_obj.away_goals = api_away_goals
             match_obj.current_minute = match_data.get('minute')
@@ -467,8 +470,8 @@ def sync_live_matches() -> list | None:
             matches_to_update, 
             ['home_goals', 'away_goals', 'current_minute', 'status']
         )
-    if date_cache_key:
-        cache.delete(home_page_cache_key(timezone.localdate(match_obj.date).isoformat()))
+    if date_to_invalidate:
+        cache.delete(home_page_cache_key(parsed_date_to_ISO(date_to_invalidate)))
     return list(league_to_update_standings)
 
 
