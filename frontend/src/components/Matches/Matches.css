@@ -98,12 +98,12 @@
   cursor: default;
 }
 
-
 .fixtures__tabs {
   display: flex;
   gap: 24px;
   border-bottom: var(--border);
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .fixtures__tab {
@@ -111,7 +111,6 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  margin-bottom: -1px;
   padding: 10px 0 12px;
   border: 0;
   border-bottom: 2px solid transparent;
