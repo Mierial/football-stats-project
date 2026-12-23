@@ -3,13 +3,14 @@ from django.utils import timezone
 import requests
 from django.utils.dateparse import parse_date
 from django.conf import settings
-from api.models import Team, Country, Tournament, Player, MatchEvent,PlayerStats, Match, Group, TeamStats, MatchResultVote
+from api.models import News, Team, Country, Tournament, Player, MatchEvent,PlayerStats, Match, Group, TeamStats, MatchResultVote
 from django.db import transaction
 from api.integrations.api_client import FootballApiClient
 from django.db import transaction
 from django.db.models import Q, Sum, Avg, Count, Max, F
 from collections import Counter
 from django.core.cache import cache
+from api.integrations.news_parser import get_article_image, get_news_list
 
 client = FootballApiClient(settings.FOOTBALL_API_KEY)
 leagues = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
@@ -739,3 +740,38 @@ def calculate_votes_count(match):
         'draw_percent': round((votes_info['draw'] / total) * 100),
         'away_win_percent': round((votes_info['away_win'] / total) * 100),
     }
+
+
+def sync_football_news():
+    data = get_news_list()
+    exists_links = [news.get('link') for news in data]
+    exist_news = News.objects.filter(link__in=exists_links)
+    news_dict = {news.link: news for news in exist_news}
+
+    news_to_update = []
+    news_to_create = []
+
+    for item in data:   
+        news_obj = news_dict.get(item.get('link'))
+        if news_obj:
+            if news_obj.title != item.get('title'):
+                news_obj.title = item.get('title')
+                news_to_update.append(news_obj)
+            continue
+        try:
+            item['image'] = get_article_image(item.get('link'))
+        except requests.exceptions.RequestException:
+            image = None
+        news_to_create.append(
+            News(**item)
+        )
+    if news_to_update:
+        News.objects.bulk_update(news_to_update, fields=['title'])
+    if news_to_create:
+        News.objects.bulk_create(news_to_create, ignore_conflicts=True)
+
+
+
+
+
+
