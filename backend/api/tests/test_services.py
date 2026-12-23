@@ -9,7 +9,8 @@ from api.services import (
     home_page_cache_key,
     get_team_stats,
     parsed_date_to_ISO,
-    sync_team_by_id
+    sync_team_by_id,
+    sync_league_teams
 )
 from api.models import Match, Tournament, TeamStats, Team, Group, Player
 from unittest.mock import patch
@@ -262,12 +263,8 @@ def test_team_stats_info(tournament, group, home_team, away_team, team_stats):
     assert stats['biggest_win_match']['opponent']['id'] == away_team.id
     assert stats['biggest_win_match']['goals_for'] == 3
     
-
-
-@pytest.mark.django_db
-def test_sync_team_by_id_without_league(tournament, team, country):
-    with patch('api.services.client.get_team') as mock_get:
-        mock_get.return_value = {
+def sync_team_return_value(**update_fields):
+    return_value = {
             'id': 10,
             'name': 'Dynamo Kyiv',
             'shortName': 'Dynamo',
@@ -291,8 +288,82 @@ def test_sync_team_by_id_without_league(tournament, team, country):
                 },
             ],
         }
+    
+    return_value.update(update_fields)
+    return return_value
+
+@pytest.mark.django_db
+def test_sync_team_by_id_without_league(tournament, team, country):
+    with patch('api.services.client.get_team') as mock_get:
+        mock_get.return_value = sync_team_return_value()
         sync_team_by_id(team.external_id)
 
         team.refresh_from_db()
-
+   
         assert team.main_league.external_id==1000
+
+def league_teams_response(**team_fields):
+    team_data = {
+        'id': 10,
+        'name': 'Dynamo Kyiv',
+        'shortName': 'Dynamo',
+        'tla': 'DYN',
+        'crest': 'https://crests.football-data.org/10.png',
+        'website': 'https://fcdynamo.com',
+        'venue': 'Olimpiyskiy',
+        'coach': {'firstName': 'Ivan', 'lastName': 'Petrenko', 'name': 'Ivan Petrenko'},
+    }
+    team_data.update(team_fields)
+    return {
+        'competition': {'id': 1000, 'name': 'Ukrainian league', 'code': 'ucfl', 'emblem': ''},
+        'teams': [team_data],
+    }
+
+
+@pytest.mark.django_db
+def test_sync_league_teams_updates_existing_team(tournament, team):
+    with patch('api.services.client.get_teams') as mock_get:
+        mock_get.return_value = league_teams_response(
+            website='https://new-site.com',
+            venue='New Stadium',
+        )
+        sync_league_teams('ucfl')
+
+    assert Team.objects.filter(external_id=10).count() == 1
+    team.refresh_from_db()
+    assert team.website == 'https://new-site.com'
+    assert team.stadium == 'New Stadium'
+    assert team.coach == 'Ivan Petrenko'
+    assert team.main_league == tournament
+
+
+@pytest.mark.django_db
+def test_sync_league_teams_creates_new_team(tournament):
+    assert not Team.objects.filter(external_id=77).exists()
+
+    with patch('api.services.client.get_teams') as mock_get:
+        mock_get.return_value = league_teams_response(id=77, name='New Team')
+        sync_league_teams('ucfl')
+
+    new_team = Team.objects.get(external_id=77)
+    assert new_team.name == 'New Team'
+    assert new_team.website == 'https://fcdynamo.com'
+    assert new_team.stadium == 'Olimpiyskiy'
+    assert new_team.coach == 'Ivan Petrenko'
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('coach_data', [
+    None,
+    {},
+    {'firstName': None, 'lastName': None, 'name': None},
+    {'firstName': 'Ivan', 'lastName': None, 'name': None},
+])
+
+def test_sync_league_teams_without_coach_name(tournament, team, coach_data):
+    with patch('api.services.client.get_teams') as mock_get:
+        mock_get.return_value = league_teams_response(coach=coach_data)
+        sync_league_teams('ucfl')
+
+    team.refresh_from_db()
+    assert team.coach is None

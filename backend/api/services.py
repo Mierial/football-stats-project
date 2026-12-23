@@ -155,6 +155,7 @@ def sync_league_teams(league_code: str):
                     short_name=team_data.get('tla', '') or team_data.get('shortName', ''),
                     image=team_data.get('crest', ''),
                     website = team_data.get('website') or '',
+                    stadium = team_data.get('venue') or '',
                     coach = coach_name,
                 )
                 teams_to_create.append(new_obj)
@@ -164,7 +165,7 @@ def sync_league_teams(league_code: str):
         if teams_to_update:
             Team.objects.bulk_update(
                 teams_to_update, 
-                ['name', 'short_name', 'image', 'website', 'stadium'], 
+                ['name', 'short_name', 'image', 'website', 'stadium', 'coach'], 
                 batch_size=100
                 )
         

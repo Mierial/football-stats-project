@@ -107,7 +107,7 @@ def test_home_page_with_invalid_date(client, tournament, home_team, away_team):
     
 @pytest.mark.django_db
 def test_match_vote_save_without_duplicates(client, tournament, home_team, away_team, django_user_model):
-    second_match = create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED', date="2026-12-23")
+    second_match = create_match(2, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED', date="2028-12-23")
     user = django_user_model.objects.create_user(username='artem', password='12345')
 
     client.force_authenticate(user=user)
