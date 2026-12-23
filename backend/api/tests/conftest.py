@@ -1,7 +1,7 @@
 from datetime import date, datetime
 import pytest
 from django.core.cache import cache
-from api.models import Team, Tournament, TeamStats, Match, Group, Country
+from api.models import News, Team, Tournament, TeamStats, Match, Group, Country
 import pytest
 from django.utils import timezone
 
@@ -96,4 +96,20 @@ def country():
     return Country.objects.create(
         external_id=1,
         name="Ukraine",
+    )
+
+@pytest.fixture
+def news_item():
+    return {
+        'title': 'Челсі планує трансфери',
+        'link': 'https://football.ua/news/1.html',
+        'description': 'Короткий опис',
+        'published_at': timezone.now(),
+    }
+
+@pytest.fixture
+def existing_news(news_item):
+    return News.objects.create(
+        **news_item,
+        image='https://images.football.ua/old.jpg',
     )

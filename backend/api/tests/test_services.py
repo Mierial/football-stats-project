@@ -4,15 +4,16 @@ from api.tests.conftest import create_match
 from api.services import (
     get_tournament_stats, 
     sync_all_competitions,
+    sync_football_news,
     sync_team_standings, 
     sync_live_matches, 
     home_page_cache_key,
     get_team_stats,
     parsed_date_to_ISO,
     sync_team_by_id,
-    sync_league_teams
+    sync_league_teams,
 )
-from api.models import Match, Tournament, TeamStats, Team, Group, Player
+from api.models import Match, Tournament, TeamStats, Team, Group, Player, News
 from unittest.mock import patch
 from datetime import date
 import pytest
@@ -367,3 +368,39 @@ def test_sync_league_teams_without_coach_name(tournament, team, coach_data):
 
     team.refresh_from_db()
     assert team.coach is None
+
+@pytest.mark.django_db
+def test_sync_football_news_creates_news(news_item):
+    with (
+        patch('api.services.get_news_list') as mock_list,
+        patch('api.services.get_article_image') as mock_image,
+    ):
+        mock_list.return_value = [news_item]
+        mock_image.return_value = 'https://images.football.ua/1.jpg'
+        sync_football_news()
+
+    news = News.objects.get(link=news_item['link'])
+    assert news.title == 'Челсі планує трансфери'
+    assert news.image == 'https://images.football.ua/1.jpg'
+
+@pytest.mark.django_db
+def test_sync_football_news_update_news(news_item, existing_news):
+    with patch('api.services.get_news_list') as mock_list:
+        news_item['title'] = 'Челсі планує витратити..'
+        mock_list.return_value = [news_item]
+        sync_football_news()
+
+    
+    existing_news.refresh_from_db()
+    assert existing_news.title == "Челсі планує витратити.."
+    assert News.objects.filter(link=news_item['link']).exists()
+    assert News.objects.filter(title='Челсі планує витратити..')
+    assert News.objects.count() == 1
+    
+
+
+
+
+    
+    
+        
