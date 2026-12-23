@@ -464,3 +464,13 @@ class MatchResultVote(models.Model):
                 name="unique_user_match_vote"
             )
         ]
+
+class News(models.Model):
+    title = models.CharField(max_length=255)
+    image = models.URLField(max_length=250, blank=True, default='')
+    link = models.CharField(max_length=500, unique=True)
+    description = models.CharField(max_length=350, null=True, blank=True)
+    published_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ['-published_at']
