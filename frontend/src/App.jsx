@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage'
 import { Route, Routes } from 'react-router-dom'
 import UserProfilePage from './pages/UserProfilePage'
 import NewsPage from './pages/NewsPage'
+import NewsDetailPage from './pages/NewsDetailPage'
 import TeamsPage from './pages/TeamsPage'
 import StatsPage from './pages/StatsPage'
 import MatchPage from './pages/MatchPage'
@@ -46,6 +47,7 @@ function App() {
             <Route path='/auth/login' element={<AuthPage setIsAuthenticated={setIsAuthenticated} />}></Route>
             <Route path='/matches/:matchId' element={<MatchPage />}></Route>
             <Route path='/news' element={<NewsPage />}></Route>
+            <Route path='/news/:newsId' element={<NewsDetailPage />}></Route>
             <Route path='/teams' element={<TeamsPage />}></Route>
             <Route path='/stats' element={<StatsPage />}></Route>
             <Route path='*' element={<NotFoundPage />} />

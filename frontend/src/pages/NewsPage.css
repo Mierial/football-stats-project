@@ -1,0 +1,27 @@
+.news-page {
+  max-width: 1160px;
+  padding: 24px var(--padding-inline) 56px;
+}
+
+/* Components inside react to the width of this block (see "@container news") */
+.news-page__content {
+  container: news / inline-size;
+}
+
+.news-page__title {
+  margin-bottom: 20px;
+  color: var(--title-color);
+  font-family: 'Russo One', sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.news-page__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  color: var(--main-text-color);
+  text-align: center;
+}

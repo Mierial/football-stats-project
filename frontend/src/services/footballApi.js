@@ -6,7 +6,9 @@ const request = async (endpoint) => {
         const response = await fetch(`${BASE_URL}${endpoint}`);
 
         if (!response.ok) {
-            throw new Error('Помилка сервера або проблема з CORS!');
+            const error = new Error('Помилка сервера або проблема з CORS!');
+            error.status = response.status;
+            throw error;
         }
         const data = await response.json();
 
@@ -51,6 +53,14 @@ export const getTeamOverview = (teamId) => {
 
 export const getTournamentStats = (tournamentId) => {
     return request(`/tournaments/${tournamentId}/stats`)
+}
+
+export const getNews = () => {
+    return request('/news/')
+}
+
+export const getNewsById = (newsId) => {
+    return request(`/news/${newsId}/`)
 }
 
 // date: string from the URL as is, or null (then the backend uses today)

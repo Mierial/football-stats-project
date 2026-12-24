@@ -1,0 +1,33 @@
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.news-list__top {
+  display: grid;
+  gap: 18px;
+}
+
+.news-list__day-title {
+  padding-bottom: 12px;
+  color: var(--title-color);
+  font-family: 'Russo One', sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.news-list__day-title::first-letter {
+  text-transform: uppercase;
+}
+
+@container news (min-width: 560px) {
+  .news-list {
+    gap: 44px;
+  }
+
+  .news-list__top {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}

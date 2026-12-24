@@ -1,0 +1,73 @@
+.news-lead {
+  display: grid;
+  gap: 16px;
+  color: var(--title-color);
+  text-decoration: none;
+}
+
+.news-lead__image {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.news-lead__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.news-lead__time {
+  color: var(--active-color);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.news-lead__title {
+  font-family: 'Russo One', sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.news-lead__description {
+  color: var(--main-text-color);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.news-lead:hover .news-lead__title {
+  text-decoration: underline;
+  text-decoration-color: var(--active-color);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.news-lead:focus-visible {
+  border-radius: 16px;
+  outline: 2px solid var(--accent-color);
+  outline-offset: 6px;
+}
+
+/* The width of the news column matters here, not the width of the window */
+@container news (min-width: 760px) {
+  .news-lead {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .news-lead__title {
+    font-size: 30px;
+  }
+}
+
+@container news (min-width: 1000px) {
+  .news-lead__title {
+    font-size: 38px;
+  }
+}

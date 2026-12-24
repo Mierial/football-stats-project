@@ -1,0 +1,64 @@
+/* Narrow column: small picture on the left. Wide column: picture on top. */
+.news-card {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 14px;
+  color: var(--title-color);
+  text-decoration: none;
+}
+
+.news-card__image {
+  align-self: start;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.news-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.news-card__time {
+  color: var(--active-color);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.news-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.news-card:hover .news-card__title {
+  text-decoration: underline;
+  text-decoration-color: var(--active-color);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.news-card:focus-visible {
+  border-radius: 10px;
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
+}
+
+@container news (min-width: 560px) {
+  .news-card {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 12px;
+  }
+
+  .news-card__title {
+    font-size: 17px;
+  }
+}

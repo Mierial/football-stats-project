@@ -37,3 +37,20 @@ export const formatDayLabel = (date, today = new Date()) => {
         month: "long",
     });
 };
+
+// "2026-12-24T12:30:00Z" -> "14:30" in the user's time zone
+export const formatTime = (value) =>
+    new Date(value).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+
+// "2026-12-24T10:04:05Z" -> "14:30" today, "Вчора, 14:30", otherwise "22 грудня, 14:30".
+// The browser converts UTC to the user's time zone by itself.
+export const formatNewsDate = (value, now = new Date()) => {
+    const date = new Date(value);
+    const time = formatTime(value);
+
+    if (isSameDay(date, now)) return time;
+    if (isSameDay(date, addDays(now, -1))) return `Вчора, ${time}`;
+
+    const day = date.toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
+    return `${day}, ${time}`;
+};
