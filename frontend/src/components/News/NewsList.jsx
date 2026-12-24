@@ -23,14 +23,15 @@ const groupByDay = (news) => {
     return groups;
 };
 
-const NewsList = ({ news }) => {
-    const leadNews = news[0];
-    const topNews = news.slice(1, 4);
-    const dayGroups = groupByDay(news.slice(4));
+// showLead: the big story and three cards make sense only on the first page
+const NewsList = ({ news, showLead }) => {
+    const leadNews = showLead ? news[0] : null;
+    const topNews = showLead ? news.slice(1, 4) : [];
+    const dayGroups = groupByDay(showLead ? news.slice(4) : news);
 
     return (
         <div className="news-list">
-            <NewsLead news={leadNews} />
+            {leadNews && <NewsLead news={leadNews} />}
 
             {topNews.length > 0 && (
                 <div className="news-list__top">

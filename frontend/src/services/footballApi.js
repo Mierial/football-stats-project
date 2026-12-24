@@ -55,8 +55,9 @@ export const getTournamentStats = (tournamentId) => {
     return request(`/tournaments/${tournamentId}/stats`)
 }
 
-export const getNews = () => {
-    return request('/news/')
+// Returns { count, next, previous, results }
+export const getNews = (page = 1) => {
+    return request(`/news/?page=${page}`)
 }
 
 export const getNewsById = (newsId) => {

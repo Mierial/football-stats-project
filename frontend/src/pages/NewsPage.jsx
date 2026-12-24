@@ -1,27 +1,36 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { getNews } from "../services/footballApi";
 import NewsList from "../components/News/NewsList";
+import NewsPagination from "../components/News/NewsPagination";
 import Skeleton from "../components/Skeleton/Skeleton";
 import "./NewsPage.css";
 
 const NewsPage = () => {
-    const [news, setNews] = useState([]);
+    // The page number lives in the address (?page=2), so refresh and the Back button work
+    const [searchParams] = useSearchParams();
+    const pageFromUrl = Number(searchParams.get("page"));
+    const page = Number.isInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1;
+
+    // { count, next, previous, results }
+    const [data, setData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [hasError, setHasError] = useState(false);
+    // null, "notFound" or "failed"
+    const [error, setError] = useState(null);
     // Changing this number runs the effect again
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let isActive = true;
         setIsLoading(true);
-        setHasError(false);
+        setError(null);
 
-        getNews()
-            .then((data) => {
-                if (isActive) setNews(data);
+        getNews(page)
+            .then((response) => {
+                if (isActive) setData(response);
             })
-            .catch(() => {
-                if (isActive) setHasError(true);
+            .catch((requestError) => {
+                if (isActive) setError(requestError.status === 404 ? "notFound" : "failed");
             })
             .finally(() => {
                 if (isActive) setIsLoading(false);
@@ -30,7 +39,7 @@ const NewsPage = () => {
         return () => {
             isActive = false;
         };
-    }, [attempt]);
+    }, [page, attempt]);
 
     return (
         <div className="news-page">
@@ -38,7 +47,7 @@ const NewsPage = () => {
 
             {isLoading && <Skeleton rows={4} height={160} />}
 
-            {!isLoading && hasError && (
+            {!isLoading && error === "failed" && (
                 <div className="news-page__message" role="alert">
                     <p>Не вдалося завантажити новини.</p>
                     <button type="button" className="btn btn--primary" onClick={() => setAttempt(attempt + 1)}>
@@ -47,13 +56,27 @@ const NewsPage = () => {
                 </div>
             )}
 
-            {!isLoading && !hasError && news.length === 0 && (
+            {!isLoading && error === "notFound" && (
+                <div className="news-page__message">
+                    <p>Такої сторінки новин немає.</p>
+                    <Link to="/news" className="btn btn--secondary">
+                        До останніх новин
+                    </Link>
+                </div>
+            )}
+
+            {!isLoading && !error && data.results.length === 0 && (
                 <p className="news-page__message">Новин поки немає.</p>
             )}
 
-            {!isLoading && !hasError && news.length > 0 && (
+            {!isLoading && !error && data.results.length > 0 && (
                 <div className="news-page__content fade-in">
-                    <NewsList news={news} />
+                    <NewsList news={data.results} showLead={page === 1} />
+                    <NewsPagination
+                        page={page}
+                        hasPrevious={data.previous !== null}
+                        hasNext={data.next !== null}
+                    />
                 </div>
             )}
         </div>

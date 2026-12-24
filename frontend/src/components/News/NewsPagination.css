@@ -1,0 +1,25 @@
+/* Three columns, so the page number stays in the middle even when one button is missing */
+.news-pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.news-pagination__previous {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.news-pagination__current {
+  grid-column: 2;
+  color: var(--main-text-color);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.news-pagination__next {
+  grid-column: 3;
+  justify-self: end;
+}
