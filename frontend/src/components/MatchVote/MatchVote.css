@@ -50,12 +50,12 @@
 }
 
 .match-vote__option:hover:not(:disabled) {
-  border-color: var(--brand-purple);
+  border-color: var(--accent-color);
   transform: translateY(-1px);
 }
 
 .match-vote__option:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
@@ -78,8 +78,8 @@
   min-width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--brand-purple) 18%, transparent);
-  color: var(--brand-purple);
+  background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+  color: var(--accent-color);
   font-weight: 800;
   font-size: 13px;
 }
@@ -131,14 +131,14 @@
 }
 
 .match-vote__row--mine .match-vote__fill {
-  background: var(--brand-purple);
+  background: var(--accent-color);
 }
 
 .match-vote__badge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-purple) 18%, transparent);
-  color: var(--brand-purple);
+  background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+  color: var(--accent-color);
   font-size: 12px;
   font-weight: 600;
 }

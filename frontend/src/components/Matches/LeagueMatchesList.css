@@ -56,11 +56,11 @@
 }
 
 .league-group__header:hover {
-  background-color: color-mix(in srgb, var(--button-color) 80%, var(--brand-purple));
+  background-color: color-mix(in srgb, var(--button-color) 80%, var(--accent-color));
 }
 
 .league-group__header:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: -2px;
 }
 

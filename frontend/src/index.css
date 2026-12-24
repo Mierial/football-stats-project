@@ -15,47 +15,55 @@ select {
 :root {
   --header-height: 64px;
   --padding-inline: 1.5em;
-  --background-color: #111827;
-  --main-content-bg: #0b0f19;
-  --button-color: #1f2937;
-  --border-color: #1f2937;
+  --background-color: #15181d;
+  --main-content-bg: #0e1013;
+  --button-color: #222730;
+  --border-color: #2a303a;
   --border: 1px solid var(--border-color);
-  --title-color: #ffffff;
-  --text-light: #f8fafc;
-  --text-muted: #64748b;
-  --main-text-color: #94a3b8;
-  --input-text-color: #e2e8f0;
-  --brand-purple: #818cf8;
-  --active-color: #f59e0b;
-  --points-color: #fbbf24;
+  --title-color: #f5f7fa;
+  --text-light: #f5f7fa;
+  --text-muted: #8b95a5;
+  --main-text-color: #b4bdca;
+  --input-text-color: #e6eaf0;
+  --accent-color: #6aa5ff;
+  --active-color: #ffcb3d;
+  --points-color: #ffcb3d;
   --login-btn-bg: rgba(255, 255, 255, 0.05);
   --login-btn-border: rgba(255, 255, 255, 0.15);
-  --brand-btn-bg: #4f46e5;
-  --brand-btn-bg-hover: #6366f1;
-  --on-brand: #ffffff;
+  --button-primary-bg: #f5f7fa;
+  --button-primary-bg-hover: #d5dae1;
+  --button-primary-text: #14171c;
+  --button-secondary-bg: #222730;
+  --button-secondary-bg-hover: #2d3440;
+  --button-secondary-border: #39414e;
+  --button-secondary-text: #f5f7fa;
   --team-logo-shadow: drop-shadow(0 4px 12px rgba(249, 248, 248, 0.1));
   --country-logo-shadow: 0 0 4px rgba(255, 255, 255, 0.2);
 }
 
 [data-theme="light"] {
   --background-color: #ffffff;
-  --main-content-bg: #f1f5f9;
-  --button-color: #e2e8f0;
-  --border-color: #cbd5e1;
+  --main-content-bg: #f3f4f6;
+  --button-color: #e7eaee;
+  --border-color: #d5dae1;
   --border: 1px solid var(--border-color);
-  --title-color: #0f172a;
-  --text-light: #0f172a;
-  --text-muted: #475569;
-  --main-text-color: #334155;
-  --input-text-color: #0f172a;
-  --brand-purple: #4f46e5;
-  --active-color: #ea580c;
-  --points-color: #ea580c;
+  --title-color: #14171c;
+  --text-light: #14171c;
+  --text-muted: #5a6472;
+  --main-text-color: #3d4652;
+  --input-text-color: #14171c;
+  --accent-color: #1d54d0;
+  --active-color: #a85b00;
+  --points-color: #a85b00;
   --login-btn-bg: rgba(0, 0, 0, 0.05);
   --login-btn-border: rgba(0, 0, 0, 0.2);
-  --brand-btn-bg: #4f46e5;
-  --brand-btn-bg-hover: #4338ca;
-  --on-brand: #ffffff;
+  --button-primary-bg: #14171c;
+  --button-primary-bg-hover: #3d4652;
+  --button-primary-text: #ffffff;
+  --button-secondary-bg: #ffffff;
+  --button-secondary-bg-hover: #e7eaee;
+  --button-secondary-border: #c3cad4;
+  --button-secondary-text: #14171c;
   --team-logo-shadow: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.7));
   --country-logo-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
 }
@@ -131,4 +139,62 @@ img {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* Shared buttons. Colors come from the --button-* variables at the top of this file. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn--primary {
+  background-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+
+.btn--primary:hover {
+  background-color: var(--button-primary-bg-hover);
+}
+
+.btn--secondary {
+  border-color: var(--button-secondary-border);
+  background-color: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+}
+
+.btn--secondary:hover {
+  background-color: var(--button-secondary-bg-hover);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Loaded content softly replaces the skeleton. Add this class to a block that appears after loading. */
+.fade-in {
+  animation: fade-in 0.25s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
 }

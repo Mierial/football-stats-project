@@ -47,7 +47,7 @@
 
 .date-switcher__today {
   padding: 0 0.875rem;
-  color: var(--brand-purple);
+  color: var(--accent-color);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
@@ -56,13 +56,13 @@
 .date-switcher__arrow:hover,
 .date-switcher__current:hover,
 .date-switcher__today:hover {
-  border-color: var(--brand-purple);
+  border-color: var(--accent-color);
 }
 
 .date-switcher__arrow:focus-visible,
 .date-switcher__current:focus-visible,
 .date-switcher__today:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 

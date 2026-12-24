@@ -79,7 +79,7 @@
 }
 
 .match-row:hover {
-  border-color: var(--brand-purple);
+  border-color: var(--accent-color);
   background-color: var(--login-btn-border);
 }
 .match-row__date {

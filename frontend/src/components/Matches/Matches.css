@@ -1,7 +1,7 @@
 .fixtures-page,
 .fixtures {
   --live: #ef4444;
-  --accent: var(--brand-purple);
+  --accent: var(--accent-color);
   --row-hover: var(--login-btn-bg);
 }
 

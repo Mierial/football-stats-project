@@ -97,8 +97,8 @@
 }
 
 .auth__input:focus {
-  border-color: var(--brand-purple);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-purple) 25%, transparent);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent);
 }
 
 .auth__error {
@@ -115,7 +115,7 @@
 .auth__submit {
   width: 100%;
   padding: 0.8rem;
-  background-color: var(--brand-purple);
+  background-color: var(--accent-color);
   border: none;
   border-radius: 8px;
   color: #ffffff;
@@ -150,7 +150,7 @@
   padding: 0;
   background: none;
   border: none;
-  color: var(--brand-purple);
+  color: var(--accent-color);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -163,7 +163,7 @@
 .auth__tab:focus-visible,
 .auth__submit:focus-visible,
 .auth__switch-link:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 

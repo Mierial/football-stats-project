@@ -40,11 +40,11 @@
 }
 
 .match-page__tournament:hover {
-  color: var(--brand-purple);
+  color: var(--accent-color);
 }
 
 .match-page__tournament:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 .match-page__tournament-logo {
@@ -81,7 +81,7 @@
 }
 
 .match-page__team:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 

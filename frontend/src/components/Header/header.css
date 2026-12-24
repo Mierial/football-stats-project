@@ -58,7 +58,7 @@
 }
 
 .header__icon-btn:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
@@ -71,9 +71,9 @@
 
 /* Login / profile button */
 .header__auth-btn {
-  --auth-btn-bg: var(--brand-btn-bg);
-  --auth-btn-bg-hover: var(--brand-btn-bg-hover);
-  --auth-btn-color: var(--on-brand);
+  --auth-btn-bg: var(--button-primary-bg);
+  --auth-btn-bg-hover: var(--button-primary-bg-hover);
+  --auth-btn-color: var(--button-primary-text);
   --auth-btn-border: transparent;
   --auth-btn-radius: 8px;
   --auth-btn-height: 36px;
@@ -108,7 +108,7 @@
 }
 
 .header__auth-btn:focus-visible {
-  outline: 2px solid var(--brand-purple);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
