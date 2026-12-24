@@ -24,13 +24,13 @@ def parse_ukraine_date(date: str) -> datetime:
     offset = f"{raw_timezone[:-2]}:{raw_timezone[-2:]}"
     return datetime.fromisoformat(f"{year}-{month}-{day} {time}{offset}")
 
-def get_article_image(url: str) -> str | None:
+def get_article_image(url: str) -> str:
     response = requests.get(url, timeout=10)
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, 'html.parser')
     tag = soup.find('meta', property='og:image')
-    return tag.get('content') if tag else None
+    return tag.get('content') if tag else ''
 
 def get_news_list():
     response = requests.get(FOOTBALL_UA_RSS_LINK, timeout=10)
@@ -40,10 +40,8 @@ def get_news_list():
     news_list = [{'title': f.title, 
                   'link': f.link, 
                   'description': f.description, 
-                  'published_date': parse_ukraine_date(f.published),
+                  'published_at': parse_ukraine_date(f.published),
                   'image': None
                   } for f in feed.entries ]
 
     return news_list
-
-print(get_news_list())

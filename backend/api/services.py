@@ -11,6 +11,7 @@ from django.db.models import Q, Sum, Avg, Count, Max, F
 from collections import Counter
 from django.core.cache import cache
 from api.integrations.news_parser import get_article_image, get_news_list
+from html import unescape
 
 client = FootballApiClient(settings.FOOTBALL_API_KEY)
 leagues = ['CL', 'PL', 'ELC', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'PPL']
@@ -761,17 +762,17 @@ def sync_football_news():
         try:
             item['image'] = get_article_image(item.get('link'))
         except requests.exceptions.RequestException:
-            image = None
-        news_to_create.append(
-            News(**item)
-        )
+            item['image'] = ''
+
+        item['title']=unescape(item.get('title'))
+        item['description']=unescape(item.get('description'))
+
+        news_to_create.append(News(**item))
+                 
+        
     if news_to_update:
         News.objects.bulk_update(news_to_update, fields=['title'])
     if news_to_create:
         News.objects.bulk_create(news_to_create, ignore_conflicts=True)
-
-
-
-
 
 
