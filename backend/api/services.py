@@ -22,6 +22,10 @@ def home_page_cache_key(date):
 def standings_cache_key(league_code: str) -> str:
     return f"standings:{league_code}"
 
+def news_cache_key() -> str:
+    return f"news-key"
+
+
 def is_valid_date(value) -> bool:
     if value is None:
         return False
@@ -769,10 +773,14 @@ def sync_football_news():
         item['description']=unescape(item.get('description'))
 
         news_to_create.append(News(**item))
-        
+
+
     if news_to_update:
         News.objects.bulk_update(news_to_update, fields=['title'])
     if news_to_create:
         News.objects.bulk_create(news_to_create, ignore_conflicts=True)
+
+    if news_to_update or news_to_create:
+        cache.delete(news_cache_key())
 
 

@@ -473,4 +473,4 @@ class News(models.Model):
     published_at = models.DateTimeField()
 
     class Meta:
-        ordering = ['-published_at']
+        ordering = ['-published_at', 'id']

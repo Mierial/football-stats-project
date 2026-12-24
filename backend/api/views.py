@@ -5,6 +5,8 @@ from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
+
+from api.pagination import NewsPagination
 from .models import Match, News, Tournament, Group, Team, TeamStats, Player, PlayerStats, MatchResultVote
 from .serializers import (MatchSerializer, 
                           TournamentSerializer, 
@@ -29,6 +31,7 @@ from .services import (
     is_valid_date, 
     get_team_stats,
     calculate_votes_count,
+    news_cache_key
 )
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.filters import OrderingFilter
@@ -332,6 +335,22 @@ class MatchResulVoteAPIView(APIView):
         )
 
 class NewsViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = News.objects.filter().all()
+    queryset = News.objects.all()
     serializer_class = NewsSerializer
-    filter_backends = [DjangoFilterBackend]
+    pagination_class = NewsPagination
+
+    def list(self, request, *args, **kwargs):
+        if request.query_params.get('page', '1') != '1':
+            return super().list(request, *args, **kwargs)
+
+        cache_key = news_cache_key()
+        cache_data = cache.get(cache_key)
+        if cache_data:
+            return Response(cache_data, status=200)
+
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, 60*20)
+
+        return response
+
+
