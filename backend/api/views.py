@@ -5,7 +5,7 @@ from rest_framework.exceptions import ValidationError
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework import viewsets
-from .models import Match, Tournament, Group, Team, TeamStats, Player, PlayerStats, MatchResultVote
+from .models import Match, News, Tournament, Group, Team, TeamStats, Player, PlayerStats, MatchResultVote
 from .serializers import (MatchSerializer, 
                           TournamentSerializer, 
                           GroupSerializer, 
@@ -19,7 +19,8 @@ from .serializers import (MatchSerializer,
                           CompactTeamStandingsSerializer, 
                           UserSerializer, 
                           LeagueMatchesSerializer,
-                          MatchResultVoteSerializerVote
+                          MatchResultVoteSerializerVote,
+                          NewsSerializer
                           )
 from .services import (
     get_tournament_stats, 
@@ -83,6 +84,7 @@ class MatchViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = 'date'
     def get_queryset(self):
         return Match.objects.select_related('home_team', 'away_team', 'tournament').order_by('-date')
+    
     @method_decorator(cache_page(60*5))
     def retrieve(self, request, *args, **kwargs):
         external_id = self.kwargs.get('external_id')
@@ -328,3 +330,8 @@ class MatchResulVoteAPIView(APIView):
         return Response(
             {'votes': votes_data}, status=status.HTTP_201_CREATED
         )
+
+class NewsViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = News.objects.filter().all()
+    serializer_class = NewsSerializer
+    filter_backends = [DjangoFilterBackend]

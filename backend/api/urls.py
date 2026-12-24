@@ -13,6 +13,7 @@ from .views import (
     TournamentStatisticAPIView,
     TeamStatisticAPIView, 
     MatchResulVoteAPIView,
+    NewsViewSet
 )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView, 
@@ -29,6 +30,7 @@ router.register(r'tables', TeamStatsViewSet, basename='table')
 router.register(r'teams', TeamViewSet, basename='team')
 router.register(r'player_stats', PlayerStatsViewSet, basename='stats')
 router.register(r'tournaments', TournamentViewSet, basename='tournament')
+router.register(r'news', NewsViewSet, basename='news')
 urlpatterns = [
     path('home/', HomePageAPIView.as_view(), name='home-page'),
     path('tournaments/<int:external_id>/stats', TournamentStatisticAPIView.as_view(), name='tournament-stats'),
@@ -38,6 +40,5 @@ urlpatterns = [
     path('profile/me', user_profile, name='user_profile'),
     path('teams/<int:external_id>/stats/', TeamStatisticAPIView.as_view(), name='team-stats'),
     path('matches/<int:external_id>/vote', MatchResulVoteAPIView.as_view(), name='match-vote'),
-
     path('', include(router.urls)),
 ]

@@ -3,7 +3,7 @@ from rest_framework import serializers
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from django.utils import timezone
-from .models import Team, Tournament, Group, Match, TeamStats, Player, PlayerTransfer, MatchEvent, PlayerStats, MatchResultVote
+from .models import News, Team, Tournament, Group, Match, TeamStats, Player, PlayerTransfer, MatchEvent, PlayerStats, MatchResultVote
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
@@ -282,3 +282,9 @@ class MatchResultVoteSerializerVote(serializers.ModelSerializer):
         if MatchResultVote.objects.filter(user=user, match=match).exists():
             raise serializers.ValidationError('Ви вже проголосували в цьому матчі.')
         return attrs
+
+
+class NewsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = News
+        fields = ['id', 'title', 'description', 'image', 'link', 'published_at']
