@@ -131,7 +131,6 @@ def sync_league_teams_task(self, league_code):
     autoretry_for=(requests.exceptions.Timeout, requests.exceptions.ConnectionError),
     max_retires=3
 )
-
 def sync_news_task() -> None:
     sync_football_news()
               

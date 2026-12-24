@@ -754,9 +754,10 @@ def sync_football_news():
 
     for item in data:   
         news_obj = news_dict.get(item.get('link'))
+        news_title = unescape(item.get('title'))
         if news_obj:
-            if news_obj.title != item.get('title'):
-                news_obj.title = item.get('title')
+            if news_obj.title != news_title:
+                news_obj.title = news_title
                 news_to_update.append(news_obj)
             continue
         try:
@@ -764,11 +765,10 @@ def sync_football_news():
         except requests.exceptions.RequestException:
             item['image'] = ''
 
-        item['title']=unescape(item.get('title'))
+        item['title'] = news_title
         item['description']=unescape(item.get('description'))
 
         news_to_create.append(News(**item))
-                 
         
     if news_to_update:
         News.objects.bulk_update(news_to_update, fields=['title'])
