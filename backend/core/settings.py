@@ -206,8 +206,8 @@ CELERY_BEAT_SCHEDULE = {
             'schedule': crontab(hour=21, minute=22) 
         },
     'sync-live-matches-every-minute': {
-            'task': 'api.tasks.sync_live_matches_task',
-            'schedule': crontab(minute='*'),
+        'task': 'api.tasks.sync_live_matches_task',
+        'schedule': crontab(minute='*'),
 
         },
     'update_leagues_matchday': {
@@ -219,6 +219,11 @@ CELERY_BEAT_SCHEDULE = {
     'task': 'api.tasks.sync_all_league_teams_task',
     'schedule': crontab(hour=3, minute=0),
         },
+        
+    'update-football-news': {
+        'task': 'api.tasks.sync_news_task',
+        'schedule': crontab(minute='*/15'),
+    },
 
 }
 

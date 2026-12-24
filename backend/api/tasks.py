@@ -4,7 +4,16 @@ import requests
 
 from api.models import Match
 from core import settings
-from .services import sync_team_by_id, sync_match_info_by_id, sync_team_standings, sync_all_competitions, sync_live_matches, sync_league_data, sync_league_teams
+from .services import (
+    sync_team_by_id, 
+    sync_match_info_by_id, 
+    sync_team_standings, 
+    sync_all_competitions, 
+    sync_live_matches, 
+    sync_league_data, 
+    sync_league_teams,
+    sync_football_news
+)
 
 @shared_task(
         bind=True,
@@ -116,3 +125,13 @@ def sync_league_teams_task(self, league_code):
         if exc.response.status_code in (429, 500, 502, 503, 504):
             raise self.retry(exc=exc)
         raise 
+
+@shared_task(
+    default_retry_delay=60,
+    autoretry_for=(requests.exceptions.Timeout, requests.exceptions.ConnectionError),
+    max_retires=3
+)
+
+def sync_news_task() -> None:
+    sync_football_news()
+              
