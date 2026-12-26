@@ -2,6 +2,7 @@ from django.db.models import Q
 from rest_framework import serializers
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 from .models import News, Team, Tournament, Group, Match, TeamStats, Player, PlayerTransfer, MatchEvent, PlayerStats, MatchResultVote
 
@@ -13,15 +14,16 @@ class UserSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = User.objects.create_user(
-            username=validated_data.get('username'),
-            email=validated_data.get('email'),
-            password=validated_data.get('password')
+            **validated_data
         )
         return user
 
+    def validate_password(self, value):
+        validate_password(value)
+        return value
+
 
 class TournamentSerializer(serializers.ModelSerializer):
-    
     class Meta: 
         model = Tournament
         fields = '__all__'
