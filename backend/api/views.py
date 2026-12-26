@@ -41,7 +41,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from .filters import MatchFilter
 from django.utils import timezone
-from .tasks import sync_team_task, sync_match_info_task
+from .tasks import sync_team_task
 from django.core.cache import cache
 
 from django.utils.decorators import method_decorator
@@ -87,25 +87,13 @@ class MatchViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = 'date'
     def get_queryset(self):
         return Match.objects.select_related('home_team', 'away_team', 'tournament').order_by('-date')
-    
-    @method_decorator(cache_page(60*5))
-    def retrieve(self, request, *args, **kwargs):
-        external_id = self.kwargs.get('external_id')
-        if not external_id:
-            return Response({"detail": 'Team id is required'}, status=status.HTTP_400_BAD_REQUEST)
-        match_obj = self.get_queryset().filter(external_id=external_id).first()
-        if not match_obj:
-            lock_key = f"sync_match_info{external_id}"
-            if cache.add(lock_key, True, timeout=60):
-                sync_match_info_task.delay(external_id)
-        if match_obj:
-            serializer = MatchSerializer(match_obj)
-            return Response(serializer.data)
 
-        return Response(
-            {"status": "pending", "message": "Дані матчу завантажуються"},
-                status=status.HTTP_202_ACCEPTED
-            )
+    @method_decorator(cache_page(60))
+    def retrieve(self, request, *args, **kwargs):
+        match_obj = self.get_object()
+        serializer = MatchSerializer(match_obj)
+        return Response(serializer.data)
+        
 
     
 class TournamentViewSet(viewsets.ReadOnlyModelViewSet):

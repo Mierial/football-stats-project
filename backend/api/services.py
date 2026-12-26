@@ -267,53 +267,6 @@ def sync_team_by_id(team_id: int):
         return team_obj
 
 
-def register_match_event(match, player, event_type: str, minute: int) -> MatchEvent:
-    event_obj, created = MatchEvent.objects.get_or_create(
-        match=match,
-        player=player,
-        type=event_type,
-        minute=minute
-    )
-    if created and event_type == 'GOAL':
-        stats, stats_created = PlayerStats.objects.select_for_update().get_or_create(
-            player=player,
-            tournament=match.tournament,
-            defaults={'goals': 1}
-        )
-        if not stats_created:
-            stats.goals = F('goals') + 1
-            stats.save(update_fields=['goals'])
-        
-    return event_obj
-
-
-def sync_match_info_by_id(match_id: int) -> dict | None:
-    data = client.get_match(match_id)
-    print(data)
-
-    if data is None:
-        return {}
-
-    with transaction.atomic():
-        match_obj = Match.objects.get(external_id=match_id)
-        for event_goal in data.get('goals', []):
-            minute = event_goal.get('minute')
-            scorer = event_goal.get('scorer', None)
-            assist_player = event_goal.get('assist', None)
-
-            player_obj, _ = Player.objects.get_or_create(
-                external_id=scorer.get('id', None),
-                defaults={'name': scorer.get('name', 'Unkown Player')}
-            )
-
-            if assist_player:
-                Player.objects.get_or_create(
-                    external_id=assist_player.get('id'),
-                    defaults={'name': assist_player.get('name', 'Unkown player')}
-                )
-
-            register_match_event(match_obj, player_obj, 'GOAL', minute)
-        return data
 
 def sync_league_data(league):
     data = client.get_matches(league_code=league)

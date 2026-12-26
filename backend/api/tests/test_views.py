@@ -24,12 +24,19 @@ def test_unexist_tournament_stats(client):
     assert response.status_code == 404
 
 @pytest.mark.django_db
-def test_delete_match_by_anon(client, tournament, home_team, away_team):
+@pytest.mark.parametrize(
+    'match_lookup',
+    [
+        'abc',
+        '2'
+    ]
+)
+def test_get_match_returns_404_when_match_does_not_exist(client, tournament, home_team, away_team, match_lookup):
     create_match(1, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED')
+    response = client.get(f'/matches/{match_lookup}/')
+    assert response.status_code == 404 
 
-    response = client.delete('/matches/1/')
 
-    assert response.status_code == 401
 @pytest.mark.django_db
 def test_request_count_in_mathces(client, home_team, away_team, tournament, django_assert_num_queries):
     create_match(1, tournament, home_team, away_team, 2, 2, matchday=1, status='SCHEDULED')

@@ -6,7 +6,6 @@ from api.models import Match
 from core import settings
 from .services import (
     sync_team_by_id, 
-    sync_match_info_by_id, 
     sync_team_standings, 
     sync_all_competitions, 
     sync_live_matches, 
@@ -48,13 +47,6 @@ def sync_team_task(self, team_id: int):
         if exc.response.status_code in (429, 500, 502, 503, 504):
             raise self.retry(exc=exc)
     
-@shared_task(bind=True, max_retries=3, default_retry_delay=60)
-def sync_match_info_task(self, match_id: int):
-    try:
-        sync_match_info_by_id(match_id)
-    except requests.exceptions.RequestException as exc:
-        raise self.retry(exc=exc)
-
 @shared_task(
         bind=True,
         max_retries=3, 
