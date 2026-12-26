@@ -656,7 +656,7 @@ def get_team_stats(team_id, tournament_code):
         home_goals_against = Sum(F('away_goals'), filter=Q(home_team_id=team_id), default=0),
         away_goals_for = Sum(F('away_goals'), filter=Q(away_team_id=team_id), default=0),
         away_goals_against = Sum(F('home_goals'), filter=Q(away_team_id=team_id), default=0),
-        clean_sheet_matches_count = Count('id', filter=Q(away_goals=0, home_team_id=team_id)) + Count('id', filter=Q(home_goals=0), away_team_id=team_id),
+        clean_sheet_matches_count = Count('id', filter=Q(away_goals=0, home_team_id=team_id)) + Count('id', filter=Q(home_goals=0, away_team_id=team_id)),
         failed_to_score=Count('id', filter=Q(home_team_id=team_id, home_goals=0) | Q(away_team=team_id, away_goals=0)),
         both_team_scored = Count('id', filter=Q(home_goals__gt=0, away_goals__gt=0)),
         over_2_5_count = Count('id', filter=Q(total_goals__gt=2)),
