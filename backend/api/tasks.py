@@ -39,14 +39,16 @@ def sync_all_leagues_data_task():
 @shared_task(
         bind=True, 
         max_retries=2, 
-        default_retry_delay=60)
+        default_retry_delay=60,
+        )
 def sync_team_task(self, team_id: int):
     try:
         sync_team_by_id(team_id)
     except requests.exceptions.HTTPError as exc:
         if exc.response.status_code in (429, 500, 502, 503, 504):
             raise self.retry(exc=exc)
-    
+        raise exc
+
 @shared_task(
         bind=True,
         max_retries=3, 
@@ -121,7 +123,7 @@ def sync_league_teams_task(self, league_code):
 @shared_task(
     default_retry_delay=60,
     autoretry_for=(requests.exceptions.Timeout, requests.exceptions.ConnectionError),
-    max_retires=3
+    max_retries=3
 )
 def sync_news_task() -> None:
     sync_football_news()
