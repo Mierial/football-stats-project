@@ -219,7 +219,7 @@ CELERY_BEAT_SCHEDULE = {
     'task': 'api.tasks.sync_all_league_teams_task',
     'schedule': crontab(hour=3, minute=0),
         },
-        
+
     'update-football-news': {
         'task': 'api.tasks.sync_news_task',
         'schedule': crontab(minute='*/15'),
