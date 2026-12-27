@@ -140,7 +140,7 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 {'detail': 'team id is required'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        team = get_object_or_404(self.get_queryset() ,external_id=team_id)
+        team = self.get_object()
         synced_at = team.details_synced_at
         is_stale = synced_at is None or synced_at + TEAM_DETAILS_TTL <= timezone.now()
         if not is_stale:
@@ -236,7 +236,7 @@ class HomePageAPIView(APIView):
                 ttl = 60 * 5               # today: live matches change every minute
             else:
                 ttl = 60 * 60 #future: user can open in the noon
-            top_leagues_code = ['PL', 'PD', 'SA', 'BL1', 'FL1']
+            top_leagues_code =['PL', 'ELC', 'PD', 'BL1', 'SA', 'FL1', 'DED', 'PPL', 'CL', 'BSA']
             all_matches = list(
                 Match.objects.select_related('home_team', 'away_team', 'tournament')
                 .filter(date__date=selected_date)

@@ -163,3 +163,18 @@ def test_match_vote_on_valid_status_codes(client, tournament, home_team, away_te
     assert not MatchResultVote.objects.filter(match_id=match.external_id).exists()
 
 
+@pytest.mark.django_db
+@pytest.mark.parametrize('team_lookup', ['abc', '999'])
+def test_get_team_returns_404_when_team_does_not_exist(client, team_lookup):
+    response = client.get(f'/teams/{team_lookup}/')
+
+    assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_get_team_returns_existing_team(client, team):
+    response = client.get('/teams/10/')
+
+    assert response.status_code == 200
+    assert response.data['external_id'] == 10
+    assert response.data['name'] == 'Dynamo Kyiv'
