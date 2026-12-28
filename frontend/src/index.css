@@ -86,6 +86,10 @@ header { grid-area: header; }
 .main-content { grid-area: main-content; }
 
 .main-content {
+  /* Column, so the footer stays at the bottom of short pages */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background: var(--main-content-bg);
 }
 

@@ -13,6 +13,7 @@ import NewsDetailPage from './pages/NewsDetailPage'
 import TeamsPage from './pages/TeamsPage'
 import MatchPage from './pages/MatchPage'
 import PageTransition from './components/PageTransition'
+import Footer from './components/Footer/Footer'
 import NotFoundPage from './pages/NotFoundPage'
 import AuthPage from './pages/AuthPage'
 
@@ -53,6 +54,7 @@ function App() {
               <Route path='*' element={<NotFoundPage />} />
             </Routes>
           </PageTransition>
+          <Footer />
         </div>
       </div>
   )
