@@ -136,6 +136,8 @@ class Team(models.Model):
             ).order_by('place').select_related('team')
         
         current_team_stats = self.stats.filter(group__tournament__code=self.main_league.code).first()
+        if not current_team_stats:
+            return None
         team_position = current_team_stats.place
         total_teams = standings.count()
         if team_position == 1:
@@ -183,7 +185,7 @@ class Match(models.Model):
     status = models.CharField(max_length=20,
                               choices=MatchStatus.choices,
                               default=MatchStatus.SCHEDULED)
-    date = models.DateTimeField(default=timezone.now())
+    date = models.DateTimeField(default=timezone.now)
     current_minute = models.IntegerField(default = 0, null=True, blank=True)
     matchday = models.IntegerField(default=0, null=True, blank=True)
     
