@@ -2,7 +2,6 @@ export const sidebarLinks = [
     { id: 'match-center', labelKey: 'Матч-Центр', path: '/' },
     { id: 'news', labelKey: 'Новини', path: '/news' },
     { id: 'teams', labelKey: 'Клуби', path: '/teams' },
-    { id: 'stats', labelKey: 'Статистика', path: '/stats' },
 
     { id: 'cl', code: 'CL', labelKey: 'Ліга Чемпіонів', path: '/tournament/CL' },
     { id: 'pl', code: 'PL', labelKey: 'Англія | Премʼєр-ліга', path: '/tournament/PL' },

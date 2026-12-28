@@ -24,6 +24,14 @@ export const getLeagueTable = (leagueCode) => {
     return request(`/tables/?group__tournament__code=${leagueCode}`);
 };
 
+export const getTournaments = () => {
+    return request('/tournaments/');
+};
+
+export const getTeamsByLeague = (leagueCode) => {
+    return request(`/teams/?league_code=${leagueCode}`);
+};
+
 export const getTeamDetails = (teamId) => {
     return request(`/teams/${teamId}/`);
 };

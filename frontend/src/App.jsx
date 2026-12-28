@@ -11,7 +11,6 @@ import UserProfilePage from './pages/UserProfilePage'
 import NewsPage from './pages/NewsPage'
 import NewsDetailPage from './pages/NewsDetailPage'
 import TeamsPage from './pages/TeamsPage'
-import StatsPage from './pages/StatsPage'
 import MatchPage from './pages/MatchPage'
 import PageTransition from './components/PageTransition'
 import NotFoundPage from './pages/NotFoundPage'
@@ -51,7 +50,6 @@ function App() {
               <Route path='/news' element={<NewsPage />}></Route>
               <Route path='/news/:newsId' element={<NewsDetailPage />}></Route>
               <Route path='/teams' element={<TeamsPage />}></Route>
-              <Route path='/stats' element={<StatsPage />}></Route>
               <Route path='*' element={<NotFoundPage />} />
             </Routes>
           </PageTransition>
