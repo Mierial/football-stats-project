@@ -119,9 +119,9 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = Team.objects.all()
         if self.action == 'list':
             queryset = queryset.select_related('country')            
-            league_code = self.request.query_params.get('league_code') or self.request.query_params.get('group__tournament__code')
+            league_code = self.request.query_params.get('league_code')
             if league_code:
-                queryset = queryset.filter(main_league__code=league_code)
+                queryset = queryset.filter(stats__group__tournament__code=league_code)
         elif self.action == 'retrieve':
             queryset = queryset.select_related('country', 'main_league').prefetch_related('players')
         return queryset
@@ -156,10 +156,9 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_202_ACCEPTED
         )
 
-
+    @method_decorator(cache_page(60*60*24))
     def list(self, request, *args, **kwargs):
-        serilaizer = self.get_serializer(self.get_queryset(), many=True)
-        return Response(serilaizer.data, status=status.HTTP_202_ACCEPTED)
+        return super().list(request, *args, **kwargs)
 
         
 class TeamStatsViewSet(viewsets.ReadOnlyModelViewSet):
