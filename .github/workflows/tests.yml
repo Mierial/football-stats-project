@@ -1,0 +1,69 @@
+name: Tests
+
+# 1. When: after every push to any branch
+on: push
+
+# The job only reads the code, it cannot change the repository
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    # 2. Where: a new empty Linux computer, it is deleted after the run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # 3. Database: PostgreSQL in a container next to the job, same version as in compose
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        # Wait until the database is really ready
+        options: >-
+          --health-cmd "pg_isready -U test_user -d test_db"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # 4. Settings instead of .env. These values are fake: this file is public
+    env:
+      DJANGO_SECRET_KEY: only-for-tests-not-a-real-secret-key-1234567890
+      # With DEBUG=False Django redirects every test request to https
+      DEBUG: "True"
+      DB_NAME: test_db
+      DB_USER: test_user
+      DB_PASSWORD: test_password
+      # Not "db": the tests run on the computer itself, not inside a container
+      DB_HOST: localhost
+      DB_PORT: "5432"
+
+    # All commands below run from this folder
+    defaults:
+      run:
+        working-directory: backend
+
+    # 5. Steps, one after another. If one fails, the rest do not run
+    steps:
+      - name: Download the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check that models and migrations match
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run tests
+        run: pytest

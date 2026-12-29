@@ -215,7 +215,7 @@ class TeamStats(models.Model):
     draws = models.IntegerField('Нічиїх', default=0)
     losses = models.IntegerField('Поразок', default=0)
     goals_for = models.IntegerField('Забито голів', default=0)       
-    goals_against = models.IntegerField('Пропущено голів', default=0)   
+    goals_against = models.IntegerField('Пропущено голів', default=0) 
     goal_difference = models.IntegerField('Різниця м\'ячів', default=0)
     points = models.IntegerField('Очки', default=0)
 
