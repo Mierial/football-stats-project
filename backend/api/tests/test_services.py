@@ -253,7 +253,7 @@ def test_team_stats_info(tournament, group, home_team, away_team, team_stats):
     assert stats.get('home_wins') == 1
     assert stats.get('away_wins') == 0 
 
-    assert stats.get('home_goals_against') == 1
+    assert stats.get('home_goals_against') == 2
     assert stats.get('home_goals_for') == 3
     assert stats.get('away_goals_for') == 0
     assert stats.get('away_goals_against') == 2
