@@ -1,0 +1,78 @@
+.profile-page {
+  max-width: 720px;
+  padding: 24px var(--padding-inline) 56px;
+}
+
+.profile-page__title {
+  margin-bottom: 20px;
+  color: var(--title-color);
+  font-family: 'Russo One', sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.profile-page__error {
+  display: block;
+  color: var(--main-text-color);
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border: var(--border);
+  border-radius: 12px;
+  background-color: var(--background-color);
+}
+
+.profile-card__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  font-family: 'Russo One', sans-serif;
+  font-size: 28px;
+}
+
+/* Lets a long name or email wrap instead of widening the page */
+.profile-card__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-card__name {
+  margin-bottom: 4px;
+  color: var(--title-color);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.profile-card__email {
+  display: block;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .profile-card__avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+
+  .profile-card__name {
+    font-size: 19px;
+  }
+}

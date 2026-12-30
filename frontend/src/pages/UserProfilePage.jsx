@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; 
 import Skeleton from "../components/Skeleton/Skeleton";
+import "./UserProfilePage.css";
 
 const BASE_URL = import.meta.env.VITE_API_URL
 const UserProfilePage = ({ setIsAuthenticated }) => {
@@ -73,13 +74,29 @@ const UserProfilePage = ({ setIsAuthenticated }) => {
         getUserProfile()
     }, [navigate, setIsAuthenticated])
 
-    if (isLoading) return <Skeleton rows={4} height={56} />
-    if(!user) {return <div>Error</div>}
-
     return (
-        <div>
-            <h1>Профіль: {user.username}</h1>
-            <p>Email: {user.email}</p>
+        <div className="profile-page">
+            <h1 className="profile-page__title">Профіль</h1>
+
+            {isLoading && <Skeleton rows={1} height={112} />}
+
+            {!isLoading && !user && (
+                <p className="profile-page__error" role="alert">
+                    Не вдалося завантажити профіль. Оновіть сторінку.
+                </p>
+            )}
+
+            {!isLoading && user && (
+                <section className="profile-card fade-in">
+                    <span className="profile-card__avatar" aria-hidden="true">
+                        {user.username[0].toUpperCase()}
+                    </span>
+                    <div className="profile-card__info">
+                        <h2 className="profile-card__name">{user.username}</h2>
+                        <p className="profile-card__email">{user.email || "Пошту не вказано"}</p>
+                    </div>
+                </section>
+            )}
         </div>
     );
 }
