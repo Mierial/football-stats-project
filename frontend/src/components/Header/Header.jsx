@@ -1,6 +1,6 @@
 import { useState, memo, useCallback } from 'react';
 import './header.css'
-import { Sun, Moon, User, LogInIcon, Menu, X } from 'lucide-react';
+import { Sun, Moon, User, LogInIcon, Menu, X, Snowflake } from 'lucide-react';
 import { Modal } from '../Auth/Modal'
 import AuthPage from '../../pages/AuthPage';
 import { Link } from 'react-router-dom';
@@ -26,9 +26,10 @@ const GithubIcon = () => (
 const Header = (props) => {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const closeAuth = useCallback(() => setIsAuthOpen(false), []);
-    const { toggleTheme, isDarkTheme, isMenuOpen, toggleMenu, isAuthenticated, setIsAuthenticated } = props
+    const { toggleTheme, isDarkTheme, toggleNewYear, isNewYear, isMenuOpen, toggleMenu, isAuthenticated, setIsAuthenticated } = props
 
     const themeLabel = isDarkTheme ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'
+    const newYearLabel = isNewYear ? 'Вимкнути новорічну тему' : 'Увімкнути новорічну тему'
 
     return (
         <header className="header">
@@ -56,6 +57,17 @@ const Header = (props) => {
                         title={themeLabel}
                     >
                         {isDarkTheme ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+                    </button>
+
+                    <button
+                        type="button"
+                        className="header__icon-btn"
+                        onClick={toggleNewYear}
+                        aria-pressed={isNewYear}
+                        aria-label={newYearLabel}
+                        title={newYearLabel}
+                    >
+                        <Snowflake size={18} aria-hidden="true" />
                     </button>
 
                     <a
