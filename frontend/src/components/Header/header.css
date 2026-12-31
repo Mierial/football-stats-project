@@ -57,6 +57,10 @@
   color: var(--title-color);
 }
 
+.header__icon-btn[aria-pressed="true"] {
+  color: var(--accent-color);
+}
+
 .header__icon-btn:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;

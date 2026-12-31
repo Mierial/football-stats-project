@@ -14,9 +14,7 @@ import TeamsPage from './pages/TeamsPage'
 import MatchPage from './pages/MatchPage'
 import PageTransition from './components/PageTransition'
 import Footer from './components/Footer/Footer'
-import Snow from './components/NewYear/Snow'
-import Garland from './components/NewYear/Garland'
-import './components/NewYear/NewYear.css'
+import NewYear from './components/NewYear/NewYear'
 import NotFoundPage from './pages/NotFoundPage'
 import AuthPage from './pages/AuthPage'
 
@@ -45,12 +43,11 @@ function App() {
     };
 
   return (
-      <div className="app-grid" data-theme={isDarkTheme ? 'dark' : 'light'} data-new-year={isNewYear ? 'true' : 'false'}>
-        {isNewYear ? <Snow isDarkTheme={isDarkTheme} /> : null}
+      <div className="app-grid" data-theme={isDarkTheme ? 'dark' : 'light'}>
         <Header toggleTheme={toggleTheme} isDarkTheme={isDarkTheme} toggleNewYear={toggleNewYear} isNewYear={isNewYear} isMenuOpen={isMenuOpen} toggleMenu={toggleMenu} isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated} />
         <SidePanel isOpen={isMenuOpen} onClose={closeMenu} />
         <div className="main-content">
-          {isNewYear ? <Garland /> : null}
+          {isNewYear ? <NewYear /> : null}
           <PageTransition>
             <Routes>
               <Route path='/tournament/:leagueCode' element={<TournamentPage/>}></Route>

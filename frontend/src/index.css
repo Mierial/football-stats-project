@@ -90,6 +90,9 @@ header { grid-area: header; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Own layer: decorations with z-index: -1 stay between the background and the content */
+  position: relative;
+  isolation: isolate;
   background: var(--main-content-bg);
 }
 
